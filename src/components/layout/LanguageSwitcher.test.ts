@@ -7,11 +7,11 @@ const loadLocale = vi.fn(async (_code: string) => {})
 vi.mock('@/i18n', () => ({ loadLocale: (code: string) => loadLocale(code) }))
 
 const messages = {
-  it: { common: { changeLanguage: 'Cambia lingua', availableLanguages: 'Lingue disponibili' } },
+  pt: { common: { changeLanguage: 'Mudar idioma', availableLanguages: 'Idiomas disponíveis' } },
   en: { common: { changeLanguage: 'Change language', availableLanguages: 'Available languages' } },
 }
 
-function mountSwitcher(locale = 'it') {
+function mountSwitcher(locale = 'pt') {
   const i18n = createI18n({
     legacy: false, locale, fallbackLocale: 'en', messages,
     missingWarn: false, fallbackWarn: false,
@@ -58,7 +58,7 @@ describe('selettore di lingua', () => {
   })
 
   it('con la freccia su apre partendo dall’ultima voce', async () => {
-    wrapper = mountSwitcher('it')
+    wrapper = mountSwitcher('pt')
     await wrapper.get('button').trigger('keydown', { key: 'ArrowUp' })
     await wrapper.vm.$nextTick()
     const options = wrapper.findAll('[role="option"]')
@@ -66,7 +66,7 @@ describe('selettore di lingua', () => {
   })
 
   it('sposta il fuoco con le frecce e gira in tondo', async () => {
-    wrapper = mountSwitcher('it')
+    wrapper = mountSwitcher('pt')
     await wrapper.get('button').trigger('keydown', { key: 'ArrowDown' })
     await wrapper.vm.$nextTick()
     const menu = wrapper.get('[role="listbox"]')
@@ -94,7 +94,7 @@ describe('selettore di lingua', () => {
   })
 
   it('sceglie la lingua con Invio e riporta il fuoco sul pulsante', async () => {
-    wrapper = mountSwitcher('it')
+    wrapper = mountSwitcher('pt')
     const trigger = wrapper.get('button')
     await trigger.trigger('keydown', { key: 'ArrowDown' })
     await wrapper.vm.$nextTick()
@@ -110,7 +110,7 @@ describe('selettore di lingua', () => {
   })
 
   it('sceglie la lingua anche con la barra spaziatrice', async () => {
-    wrapper = mountSwitcher('it')
+    wrapper = mountSwitcher('pt')
     await wrapper.get('button').trigger('keydown', { key: 'ArrowDown' })
     await wrapper.vm.$nextTick()
     await wrapper.get('[role="listbox"]').trigger('keydown', { key: 'End' })
@@ -121,7 +121,7 @@ describe('selettore di lingua', () => {
   })
 
   it('Esc chiude il menu e rimette il fuoco sul pulsante', async () => {
-    wrapper = mountSwitcher('it')
+    wrapper = mountSwitcher('pt')
     const trigger = wrapper.get('button')
     await trigger.trigger('keydown', { key: 'ArrowDown' })
     await wrapper.vm.$nextTick()
@@ -134,7 +134,7 @@ describe('selettore di lingua', () => {
   })
 
   it('Tab esce dal menu senza riprendersi il fuoco', async () => {
-    wrapper = mountSwitcher('it')
+    wrapper = mountSwitcher('pt')
     const trigger = wrapper.get('button')
     await trigger.trigger('keydown', { key: 'ArrowDown' })
     await wrapper.vm.$nextTick()
@@ -169,7 +169,7 @@ describe('selettore di lingua', () => {
   })
 
   it('il clic su una voce cambia lingua e chiude', async () => {
-    wrapper = mountSwitcher('it')
+    wrapper = mountSwitcher('pt')
     await wrapper.get('button').trigger('click')
     await wrapper.vm.$nextTick()
     await wrapper.findAll('[role="option"]')[1]!.trigger('click')

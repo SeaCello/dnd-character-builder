@@ -21,16 +21,86 @@ export const dnd2024Species: readonly Race[] = [
     languages: ['Common', 'Draconic'],
     traits: ['draconic-ancestry', 'breath-weapon', 'damage-resistance-draconic', 'darkvision-60', 'draconic-flight'],
     subraces: [
-      { id: 'black', name: 'Black (Acid)', abilityBonuses: {}, traits: ['dragonborn-black'] },
-      { id: 'blue', name: 'Blue (Lightning)', abilityBonuses: {}, traits: ['dragonborn-blue'] },
-      { id: 'brass', name: 'Brass (Fire)', abilityBonuses: {}, traits: ['dragonborn-brass'] },
-      { id: 'bronze', name: 'Bronze (Lightning)', abilityBonuses: {}, traits: ['dragonborn-bronze'] },
-      { id: 'copper', name: 'Copper (Acid)', abilityBonuses: {}, traits: ['dragonborn-copper'] },
-      { id: 'gold', name: 'Gold (Fire)', abilityBonuses: {}, traits: ['dragonborn-gold'] },
-      { id: 'green', name: 'Green (Poison)', abilityBonuses: {}, traits: ['dragonborn-green'] },
-      { id: 'red', name: 'Red (Fire)', abilityBonuses: {}, traits: ['dragonborn-red'] },
-      { id: 'silver', name: 'Silver (Cold)', abilityBonuses: {}, traits: ['dragonborn-silver'] },
-      { id: 'white', name: 'White (Cold)', abilityBonuses: {}, traits: ['dragonborn-white'] },
+      {
+        id: 'black',
+        name: 'Black (Acid)',
+        description:
+          'Black dragon ancestry. Your Breath Weapon deals Acid damage, and you have Resistance to Acid damage.',
+        abilityBonuses: {},
+        traits: ['dragonborn-black'],
+      },
+      {
+        id: 'blue',
+        name: 'Blue (Lightning)',
+        description:
+          'Blue dragon ancestry. Your Breath Weapon deals Lightning damage, and you have Resistance to Lightning damage.',
+        abilityBonuses: {},
+        traits: ['dragonborn-blue'],
+      },
+      {
+        id: 'brass',
+        name: 'Brass (Fire)',
+        description:
+          'Brass dragon ancestry. Your Breath Weapon deals Fire damage, and you have Resistance to Fire damage.',
+        abilityBonuses: {},
+        traits: ['dragonborn-brass'],
+      },
+      {
+        id: 'bronze',
+        name: 'Bronze (Lightning)',
+        description:
+          'Bronze dragon ancestry. Your Breath Weapon deals Lightning damage, and you have Resistance to Lightning damage.',
+        abilityBonuses: {},
+        traits: ['dragonborn-bronze'],
+      },
+      {
+        id: 'copper',
+        name: 'Copper (Acid)',
+        description:
+          'Copper dragon ancestry. Your Breath Weapon deals Acid damage, and you have Resistance to Acid damage.',
+        abilityBonuses: {},
+        traits: ['dragonborn-copper'],
+      },
+      {
+        id: 'gold',
+        name: 'Gold (Fire)',
+        description:
+          'Gold dragon ancestry. Your Breath Weapon deals Fire damage, and you have Resistance to Fire damage.',
+        abilityBonuses: {},
+        traits: ['dragonborn-gold'],
+      },
+      {
+        id: 'green',
+        name: 'Green (Poison)',
+        description:
+          'Green dragon ancestry. Your Breath Weapon deals Poison damage, and you have Resistance to Poison damage.',
+        abilityBonuses: {},
+        traits: ['dragonborn-green'],
+      },
+      {
+        id: 'red',
+        name: 'Red (Fire)',
+        description:
+          'Red dragon ancestry. Your Breath Weapon deals Fire damage, and you have Resistance to Fire damage.',
+        abilityBonuses: {},
+        traits: ['dragonborn-red'],
+      },
+      {
+        id: 'silver',
+        name: 'Silver (Cold)',
+        description:
+          'Silver dragon ancestry. Your Breath Weapon deals Cold damage, and you have Resistance to Cold damage.',
+        abilityBonuses: {},
+        traits: ['dragonborn-silver'],
+      },
+      {
+        id: 'white',
+        name: 'White (Cold)',
+        description:
+          'White dragon ancestry. Your Breath Weapon deals Cold damage, and you have Resistance to Cold damage.',
+        abilityBonuses: {},
+        traits: ['dragonborn-white'],
+      },
     ],
   },
   {
@@ -60,9 +130,30 @@ export const dnd2024Species: readonly Race[] = [
     languages: ['Common', 'Elvish'],
     traits: ['darkvision-60', 'elven-lineage', 'fey-ancestry', 'keen-senses', 'trance'],
     subraces: [
-      { id: 'drow', name: 'Drow', abilityBonuses: {}, traits: ['elf-drow'] },
-      { id: 'high-elf', name: 'High Elf', abilityBonuses: {}, traits: ['elf-high-elf'] },
-      { id: 'wood-elf', name: 'Wood Elf', abilityBonuses: {}, traits: ['elf-wood-elf'] },
+      {
+        id: 'drow',
+        name: 'Drow',
+        description:
+          'Your Darkvision range increases to 120 feet, and you know the Dancing Lights cantrip. At character level 3 you always have Faerie Fire prepared, and at level 5 Darkness; each can be cast once without a spell slot per Long Rest, or with any spell slots you have. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you select the lineage).',
+        abilityBonuses: {},
+        traits: ['elf-drow'],
+      },
+      {
+        id: 'high-elf',
+        name: 'High Elf',
+        description:
+          'You know the Prestidigitation cantrip, which you can replace with a different Wizard cantrip whenever you finish a Long Rest. At character level 3 you always have Detect Magic prepared, and at level 5 Misty Step; each can be cast once without a spell slot per Long Rest, or with any spell slots you have. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you select the lineage).',
+        abilityBonuses: {},
+        traits: ['elf-high-elf'],
+      },
+      {
+        id: 'wood-elf',
+        name: 'Wood Elf',
+        description:
+          'Your Speed increases to 35 feet, and you know the Druidcraft cantrip, which you can replace with a different Druid cantrip whenever you finish a Long Rest. At character level 3 you always have Longstrider prepared, and at level 5 Pass without Trace; each can be cast once without a spell slot per Long Rest, or with any spell slots you have. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you select the lineage).',
+        abilityBonuses: {},
+        traits: ['elf-wood-elf'],
+      },
     ],
   },
   {
@@ -78,8 +169,22 @@ export const dnd2024Species: readonly Race[] = [
     languages: ['Common', 'Gnomish'],
     traits: ['darkvision-60', 'gnomish-cunning', 'gnomish-lineage'],
     subraces: [
-      { id: 'forest-gnome', name: 'Forest Gnome', abilityBonuses: {}, traits: ['gnome-forest-gnome'] },
-      { id: 'rock-gnome', name: 'Rock Gnome', abilityBonuses: {}, traits: ['gnome-rock-gnome'] },
+      {
+        id: 'forest-gnome',
+        name: 'Forest Gnome',
+        description:
+          'You know the Minor Illusion cantrip, and you always have Speak with Animals prepared. You can cast Speak with Animals without a spell slot a number of times equal to your Proficiency Bonus per Long Rest, or with any spell slots you have. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you select the lineage).',
+        abilityBonuses: {},
+        traits: ['gnome-forest-gnome'],
+      },
+      {
+        id: 'rock-gnome',
+        name: 'Rock Gnome',
+        description:
+          'You know the Mending and Prestidigitation cantrips. You can also spend 10 minutes casting Prestidigitation to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box, which produces one chosen Prestidigitation effect when activated; you can have up to three such devices at once, and each falls apart after 8 hours. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you select the lineage).',
+        abilityBonuses: {},
+        traits: ['gnome-rock-gnome'],
+      },
     ],
   },
   {
@@ -95,12 +200,54 @@ export const dnd2024Species: readonly Race[] = [
     languages: ['Common', 'Giant'],
     traits: ['giant-ancestry', 'large-form', 'powerful-build'],
     subraces: [
-      { id: 'clouds-jaunt', name: 'Cloud\'s Jaunt', abilityBonuses: {}, traits: ['goliath-clouds-jaunt'] },
-      { id: 'fires-burn', name: 'Fire\'s Burn', abilityBonuses: {}, traits: ['goliath-fires-burn'] },
-      { id: 'frosts-chill', name: 'Frost\'s Chill', abilityBonuses: {}, traits: ['goliath-frosts-chill'] },
-      { id: 'hills-tumble', name: 'Hill\'s Tumble', abilityBonuses: {}, traits: ['goliath-hills-tumble'] },
-      { id: 'stones-endurance', name: 'Stone\'s Endurance', abilityBonuses: {}, traits: ['goliath-stones-endurance'] },
-      { id: 'storms-thunder', name: 'Storm\'s Thunder', abilityBonuses: {}, traits: ['goliath-storms-thunder'] },
+      {
+        id: 'clouds-jaunt',
+        name: 'Cloud\'s Jaunt',
+        description:
+          'Cloud Giant ancestry. As a Bonus Action, you magically teleport up to 30 feet to an unoccupied space you can see. You can use this benefit a number of times equal to your Proficiency Bonus, regaining all uses when you finish a Long Rest.',
+        abilityBonuses: {},
+        traits: ['goliath-clouds-jaunt'],
+      },
+      {
+        id: 'fires-burn',
+        name: 'Fire\'s Burn',
+        description:
+          'Fire Giant ancestry. When you hit a target with an attack roll and deal damage to it, you can also deal 1d10 Fire damage to that target. You can use this benefit a number of times equal to your Proficiency Bonus, regaining all uses when you finish a Long Rest.',
+        abilityBonuses: {},
+        traits: ['goliath-fires-burn'],
+      },
+      {
+        id: 'frosts-chill',
+        name: 'Frost\'s Chill',
+        description:
+          'Frost Giant ancestry. When you hit a target with an attack roll and deal damage to it, you can also deal 1d6 Cold damage to that target and reduce its Speed by 10 feet until the start of your next turn. You can use this benefit a number of times equal to your Proficiency Bonus, regaining all uses when you finish a Long Rest.',
+        abilityBonuses: {},
+        traits: ['goliath-frosts-chill'],
+      },
+      {
+        id: 'hills-tumble',
+        name: 'Hill\'s Tumble',
+        description:
+          'Hill Giant ancestry. When you hit a Large or smaller creature with an attack roll and deal damage to it, you can give that target the Prone condition. You can use this benefit a number of times equal to your Proficiency Bonus, regaining all uses when you finish a Long Rest.',
+        abilityBonuses: {},
+        traits: ['goliath-hills-tumble'],
+      },
+      {
+        id: 'stones-endurance',
+        name: 'Stone\'s Endurance',
+        description:
+          'Stone Giant ancestry. When you take damage, you can take a Reaction to roll 1d12, add your Constitution modifier, and reduce the damage by that total. You can use this benefit a number of times equal to your Proficiency Bonus, regaining all uses when you finish a Long Rest.',
+        abilityBonuses: {},
+        traits: ['goliath-stones-endurance'],
+      },
+      {
+        id: 'storms-thunder',
+        name: 'Storm\'s Thunder',
+        description:
+          'Storm Giant ancestry. When you take damage from a creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder damage to that creature. You can use this benefit a number of times equal to your Proficiency Bonus, regaining all uses when you finish a Long Rest.',
+        abilityBonuses: {},
+        traits: ['goliath-storms-thunder'],
+      },
     ],
   },
   {
@@ -158,9 +305,30 @@ export const dnd2024Species: readonly Race[] = [
     languages: ['Common', 'Infernal'],
     traits: ['darkvision-60', 'fiendish-legacy', 'otherworldly-presence'],
     subraces: [
-      { id: 'abyssal', name: 'Abyssal', abilityBonuses: {}, traits: ['tiefling-abyssal'] },
-      { id: 'chthonic', name: 'Chthonic', abilityBonuses: {}, traits: ['tiefling-chthonic'] },
-      { id: 'infernal', name: 'Infernal', abilityBonuses: {}, traits: ['tiefling-infernal'] },
+      {
+        id: 'abyssal',
+        name: 'Abyssal',
+        description:
+          'Abyssal legacy. You have Resistance to Poison damage and know the Poison Spray cantrip; like all Tieflings, you also know Thaumaturgy. At character level 3 you always have Ray of Sickness prepared, and at level 5 Hold Person; each can be cast once without a spell slot per Long Rest, or with any spell slots you have. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you select the legacy).',
+        abilityBonuses: {},
+        traits: ['tiefling-abyssal'],
+      },
+      {
+        id: 'chthonic',
+        name: 'Chthonic',
+        description:
+          'Chthonic legacy. You have Resistance to Necrotic damage and know the Chill Touch cantrip; like all Tieflings, you also know Thaumaturgy. At character level 3 you always have False Life prepared, and at level 5 Ray of Enfeeblement; each can be cast once without a spell slot per Long Rest, or with any spell slots you have. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you select the legacy).',
+        abilityBonuses: {},
+        traits: ['tiefling-chthonic'],
+      },
+      {
+        id: 'infernal',
+        name: 'Infernal',
+        description:
+          'Infernal legacy. You have Resistance to Fire damage and know the Fire Bolt cantrip; like all Tieflings, you also know Thaumaturgy. At character level 3 you always have Hellish Rebuke prepared, and at level 5 Darkness; each can be cast once without a spell slot per Long Rest, or with any spell slots you have. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you select the legacy).',
+        abilityBonuses: {},
+        traits: ['tiefling-infernal'],
+      },
     ],
   },
 ]

@@ -53,22 +53,7 @@ const DRIVETHRU_WOTC = 'https://www.drivethrurpg.com/en/publisher/44/wizards-of-
  * `Record<GameVariant, ...>` e non `Record<string, ...>`: aggiungere una quinta
  * variante a GAME_VARIANTS senza descriverla qui non compila più.
  */
-export const VARIANT_INFO: Record<GameVariant, DescrittoreVariante> = {
-  dnd5e: {
-    id: 'dnd5e',
-    emoji: '🐉',
-    badge: 'bg-amber-900/40 text-amber-400',
-    text: 'text-amber-400',
-    border: 'border-amber-600/40',
-    borderHover: 'border-amber-600/40 hover:border-amber-500/60',
-    promoBorder: 'border-amber-700/20',
-    link: 'text-amber-400 hover:text-amber-300',
-    button: 'bg-amber-600 hover:bg-amber-500 text-stone-900',
-    publisherUrl: DRIVETHRU_WOTC,
-    publisherLabel: 'DriveThruRPG',
-    // I link `amzn.to` erano accorciatori di affiliazione: tolti tutti.
-    amazonUrl: '',
-  },
+export const VARIANT_INFO: Record<string, DescrittoreVariante> = {
   dnd2024: {
     id: 'dnd2024',
     emoji: '⚔️',
@@ -87,34 +72,6 @@ export const VARIANT_INFO: Record<GameVariant, DescrittoreVariante> = {
     // di schermo. Il componente promo salta i link con URL vuoto.
     amazonUrl: '',
   },
-  brancalonia: {
-    id: 'brancalonia',
-    emoji: '🥘',
-    badge: 'bg-emerald-900/40 text-emerald-400',
-    text: 'text-emerald-400',
-    border: 'border-emerald-600/40',
-    borderHover: 'border-emerald-600/40 hover:border-emerald-500/60',
-    promoBorder: 'border-emerald-700/20',
-    link: 'text-emerald-400 hover:text-emerald-300',
-    button: 'bg-emerald-600 hover:bg-emerald-500 text-stone-900',
-    publisherUrl: 'https://www.acheron.it/brancalonia/',
-    publisherLabel: 'Acheron Games',
-    amazonUrl: '',
-  },
-  apocalisse: {
-    id: 'apocalisse',
-    emoji: '🔥',
-    badge: 'bg-red-900/40 text-red-400',
-    text: 'text-red-400',
-    border: 'border-red-600/40',
-    borderHover: 'border-red-600/40 hover:border-red-500/60',
-    promoBorder: 'border-red-700/20',
-    link: 'text-red-400 hover:text-red-300',
-    button: 'bg-red-600 hover:bg-red-500 text-stone-100',
-    publisherUrl: 'https://www.acheron.it/apocalisse/',
-    publisherLabel: 'Acheron Games',
-    amazonUrl: '',
-  },
 }
 
 /**
@@ -122,12 +79,12 @@ export const VARIANT_INFO: Record<GameVariant, DescrittoreVariante> = {
  * prima dell'introduzione delle varianti non hanno il campo: ricadono su dnd5e,
  * come fa il resto dell'app quando legge `char.variant`.
  */
-export function variantInfo(variant: GameVariant | undefined): DescrittoreVariante {
-  return VARIANT_INFO[variant ?? 'dnd5e'] ?? VARIANT_INFO.dnd5e
+export function variantInfo(_variant?: GameVariant): DescrittoreVariante {
+  return VARIANT_INFO.dnd2024!
 }
 
 /**
  * Ordine delle schede in home: prima le due ambientazioni italiane, poi le due
  * edizioni di D&D su cui sono costruite.
  */
-export const HOME_VARIANT_ORDER: readonly GameVariant[] = ['brancalonia', 'apocalisse', 'dnd5e', 'dnd2024']
+export const HOME_VARIANT_ORDER: readonly GameVariant[] = ['dnd2024']

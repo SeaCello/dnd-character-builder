@@ -5,17 +5,13 @@ import type { CharacterData } from '@/stores/character'
 import { formatModifier, feetToMeters, proficiencyBonus, computeArmorClass, spellSaveDC, spellAttackBonus } from '@/utils/calculations'
 import { CARATTERISTICHE, punteggioTotale, modificatori, tiroSalvezza, bonusAbilita, iniziativa } from '@/domain/scheda'
 import { SKILLS } from '@/data/dnd5e/skills'
-import { getSpells, getApocalisseRules, getWhacksLevels } from '@/data'
-import { getBrancaloniaFeatById } from '@/data/brancalonia/feats'
+import { getSpells } from '@/data'
 import { getDnd2024Feat } from '@/data/dnd2024/feats'
-import { getDnd2024FeatDescription } from '@/data/dnd2024/feats-it'
+import { getDnd2024FeatDescription } from '@/data/dnd2024/feats-pt'
 import { translateGameTerm } from '@/i18n/gameTerms'
-import {
-  getMoveSlots, getKnownMoveCount, getBrawlClassFeature, getBrawlAce, brawlFeatureId,
-} from '@/data/brancalonia/brawl'
-import { brawlDescriptionsIt } from '@/data/brancalonia/brawl-it'
 import { useGameTerms } from '@/composables/useGameTerms'
 import ConditionText from '@/components/shared/ConditionText.vue'
+import { grantedSpellsFor } from '@/data/dnd2024/grantedSpells'
 
 /**
  * La scheda del personaggio, una sola per tutta l'applicazione.
@@ -67,6 +63,15 @@ function testo(campo: keyof CharacterData): string {
 
 const { t, locale } = useI18n()
 const gt = useGameTerms()
+const grantedSpells = computed(() => grantedSpellsFor({
+  level: props.char.level, race: props.char.race, subrace: props.char.subrace,
+  className: props.char.className, subclass: props.char.subclass,
+  background: props.char.background, feat: props.char.feat,
+  classes: props.char.classes, spellChoices: props.char.spellChoices,
+}).filter(g => g.spellId))
+function grantedOrigin(origin: string): string {
+  return t({ class: 'spells.originClass', subclass: 'spells.originSubclass', species: 'spells.originSpecies', background: 'spells.originBackground', feat: 'spells.originFeat', choice: 'spells.originChoice' }[origin] ?? 'spells.originChoice')
+}
 
 /**
  * Il nome di un incantesimo da mostrare.
@@ -127,11 +132,11 @@ const dadiVita = computed(() => classiMultiple.value.length >= 2
 // Virtù e Peccato di Apocalisse. Stavano nel solo riepilogo, e i 41
 // personaggi pronti di quelle due ambientazioni non le mostravano affatto —
 // cioè nascondevano proprio ciò che distingue il loro gioco.
-const isBrancalonia = computed(() => props.char.variant === 'brancalonia')
-const isApocalisse = computed(() => props.char.variant === 'apocalisse')
+const isBrancalonia = computed(() => false)
+const isApocalisse = computed(() => false)
 
 // Apocalisse display helpers
-const apoRules = computed(() => getApocalisseRules(props.char.variant))
+const apoRules = computed((): any => null)
 function displayNameLocale(item: { name: string; nameOriginal?: string } | undefined): string {
   if (!item) return '--'
   if (locale.value === 'it' && item.nameOriginal) return item.nameOriginal
@@ -139,26 +144,7 @@ function displayNameLocale(item: { name: string; nameOriginal?: string } | undef
 }
 // Corredo da rissa: quanti slot mossa e quante mosse spettano al personaggio,
 // più la mossa di classe e (dal 6°) l'asso nella manica.
-const brawlKit = computed(() => {
-  if (props.char.variant !== 'brancalonia' || !props.char.className) return null
-  const cls = props.char.className
-  const lv = props.char.level
-  const it = locale.value === 'it'
-  const feature = getBrawlClassFeature(cls)
-  const ace = lv >= 6 ? getBrawlAce(cls) : undefined
-  return {
-    slots: getMoveSlots(lv),
-    moves: getKnownMoveCount(lv),
-    feature: feature && {
-      name: it ? feature.nameOriginal : feature.name,
-      description: (it && brawlDescriptionsIt[brawlFeatureId(feature.name)]) || feature.description,
-    },
-    ace: ace && {
-      name: it ? ace.nameOriginal : ace.name,
-      description: (it && brawlDescriptionsIt[brawlFeatureId(ace.name)]) || ace.description,
-    },
-  }
-})
+const brawlKit = computed((): any => null)
 
 const displayFeat = computed(() => {
   if (!props.char.feat) return null
@@ -171,39 +157,33 @@ const displayFeat = computed(() => {
       benefits: [getDnd2024FeatDescription(f.id, locale.value, f.description)],
     } : null
   }
-  if (props.char.variant !== 'brancalonia') return null
-  const f = getBrancaloniaFeatById(props.char.feat)
-  if (!f) return null
-  return { name: locale.value === 'it' ? f.nameOriginal : f.name, benefits: f.benefits }
+  return null
 })
 
 const displayMark = computed(() => {
   if (!props.char.mark) return '--'
-  const mark = apoRules.value?.marks.find(m => m.id === props.char.mark)
+  const mark = apoRules.value?.marks.find((m: any) => m.id === props.char.mark)
   return displayNameLocale(mark)
 })
 const displaySpirit = computed(() => {
   if (!props.char.markSpirit || !props.char.mark) return ''
-  const mark = apoRules.value?.marks.find(m => m.id === props.char.mark)
-  const spirit = mark?.spirits.find(s => s.id === props.char.markSpirit)
+  const mark = apoRules.value?.marks.find((m: any) => m.id === props.char.mark)
+  const spirit = mark?.spirits.find((s: any) => s.id === props.char.markSpirit)
   return displayNameLocale(spirit)
 })
 const displayVirtue = computed(() => {
   if (!props.char.virtue) return '--'
-  const v = apoRules.value?.virtues.find(x => x.id === props.char.virtue)
+  const v = apoRules.value?.virtues.find((x: any) => x.id === props.char.virtue)
   return displayNameLocale(v)
 })
 const displaySin = computed(() => {
   if (!props.char.sin) return '--'
-  const s = apoRules.value?.sins.find(x => x.id === props.char.sin)
+  const s = apoRules.value?.sins.find((x: any) => x.id === props.char.sin)
   return displayNameLocale(s)
 })
 
 // Brancalonia display helpers
-const whacksDisplay = computed(() => {
-  const wl = getWhacksLevels().find(w => w.level === props.char.whacksLevel)
-  return wl ? `${wl.level} - ${wl.name}` : String(props.char.whacksLevel)
-})
+const whacksDisplay = computed(() => String(props.char.whacksLevel))
 
 const haAspetto = computed(() => Boolean(
   props.char.age || props.char.height || props.char.weight
@@ -359,13 +339,24 @@ const haPersonalita = computed(() => Boolean(
       </div>
     </section>
 
-    <section v-if="char.spellcastingAbility" class="bg-stone-800 border border-stone-700 rounded-xl p-6">
+    <section v-if="char.spellcastingAbility || grantedSpells.length" class="bg-stone-800 border border-stone-700 rounded-xl p-6">
       <h3 class="text-xl font-bold text-amber-400 mb-3 font-gothic">
         <span aria-hidden="true">🔮</span> {{ t('spells.title') }}
       </h3>
       <div class="flex flex-wrap gap-4 text-sm mb-3">
         <span class="text-stone-300">{{ t('spells.spellSaveDC') }}: <strong class="text-amber-400">{{ dcIncantesimi }}</strong></span>
         <span class="text-stone-300">{{ t('spells.spellAttackBonus') }}: <strong class="text-amber-400">{{ formatModifier(attaccoIncantesimi) }}</strong></span>
+      </div>
+      <div v-if="grantedSpells.length" class="mb-3">
+        <h4 class="text-sm text-sky-300 mb-1">{{ t('spells.grantedTitle') }}</h4>
+        <div class="flex flex-wrap gap-2">
+          <span v-for="g in grantedSpells" :key="g.spellId + g.origin + g.originId"
+            class="bg-sky-900/30 text-sky-200 border border-sky-700/30 px-3 py-1 rounded-lg text-sm"
+            :class="{ 'opacity-50': !g.unlocked }">
+            {{ nomeIncantesimo(g.spellId) }}
+            <span class="text-xs text-sky-400">· {{ grantedOrigin(g.origin) }}<template v-if="g.freeCasts"> · {{ t('spells.freeCasts', { count: g.freeCasts }) }}</template><template v-if="!g.unlocked"> · {{ t('spells.grantedFuture', { level: g.unlockLevel }) }}</template></span>
+          </span>
+        </div>
       </div>
       <div v-if="char.cantrips.length" class="mb-3">
         <h4 class="text-sm text-stone-400 mb-1">{{ t('spells.cantrips') }}</h4>

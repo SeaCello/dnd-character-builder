@@ -22,9 +22,11 @@ import {
 import { VARIANT_INFO, HOME_VARIANT_ORDER, variantInfo } from './variants'
 import { GAME_VARIANTS, type GameVariant } from '@/stores/app'
 
-// Tutte e quattro: 'dnd2024' restava fuori dalle suite, ed è così che i suoi
-// difetti (lista incantesimi, import, condivisione) sono passati inosservati.
-const variants: GameVariant[] = ['dnd5e', 'dnd2024', 'brancalonia', 'apocalisse']
+// Fork solo D&D 2024: GAME_VARIANTS ha una sola voce. Gli argomenti delle
+// varianti rimosse restano nel tipo per lo stato legato, ma leggono gli
+// stessi dati 2024 (coerzione): è quello che questi test tengono fermo.
+const variants: GameVariant[] = [...GAME_VARIANTS]
+const legate: GameVariant[] = ['dnd5e', 'brancalonia', 'apocalisse']
 
 describe('data loader', () => {
   // Preload all variants before running tests
@@ -32,7 +34,7 @@ describe('data loader', () => {
     await Promise.all(variants.map(v => preloadVariantData(v)))
   })
   describe('getRaces', () => {
-    it('returns races for all variants', () => {
+    it('returns the 2024 species', () => {
       for (const v of variants) {
         const races = getRaces(v)
         expect(races.length).toBeGreaterThan(0)
@@ -41,21 +43,19 @@ describe('data loader', () => {
       }
     })
 
-    it('dnd5e has 9 races', () => {
-      expect(getRaces('dnd5e').length).toBe(9)
+    it('dnd2024 has 9 species', () => {
+      expect(getRaces('dnd2024').length).toBe(9)
     })
 
-    it('brancalonia has races', () => {
-      expect(getRaces('brancalonia').length).toBeGreaterThan(0)
-    })
-
-    it('apocalisse has races', () => {
-      expect(getRaces('apocalisse').length).toBeGreaterThan(0)
+    it('a legacy variant argument reads the same 2024 species', () => {
+      for (const v of legate) {
+        expect(getRaces(v), v).toEqual(getRaces('dnd2024'))
+      }
     })
   })
 
   describe('getClasses', () => {
-    it('returns classes for all variants', () => {
+    it('returns the 2024 classes', () => {
       for (const v of variants) {
         const classes = getClasses(v)
         expect(classes.length).toBeGreaterThan(0)
@@ -65,26 +65,23 @@ describe('data loader', () => {
       }
     })
 
-    it('dnd5e has 12 classes', () => {
-      expect(getClasses('dnd5e').length).toBe(12)
+    it('dnd2024 has 12 classes, each with its SRD subclass', () => {
+      const classes = getClasses('dnd2024')
+      expect(classes.length).toBe(12)
+      for (const c of classes) {
+        expect(c.subclasses.length, c.id).toBeGreaterThan(0)
+      }
     })
 
-    it('brancalonia classes have brancalonia subclasses', () => {
-      const classes = getClasses('brancalonia')
-      // At least one class should have brancalonia-specific subclasses
-      const hasSubclasses = classes.some(c => c.subclasses.length > 0)
-      expect(hasSubclasses).toBe(true)
-    })
-
-    it('apocalisse classes have apocalyptic subclasses', () => {
-      const classes = getClasses('apocalisse')
-      const hasSubclasses = classes.some(c => c.subclasses.length > 0)
-      expect(hasSubclasses).toBe(true)
+    it('a legacy variant argument reads the same 2024 classes', () => {
+      for (const v of legate) {
+        expect(getClasses(v), v).toEqual(getClasses('dnd2024'))
+      }
     })
   })
 
   describe('getBackgrounds', () => {
-    it('returns backgrounds for all variants', () => {
+    it('returns the 2024 backgrounds', () => {
       for (const v of variants) {
         const bgs = getBackgrounds(v)
         expect(bgs.length).toBeGreaterThan(0)
@@ -92,39 +89,37 @@ describe('data loader', () => {
         expect(bgs[0]).toHaveProperty('name')
       }
     })
+
+    it('a legacy variant argument reads the same 2024 backgrounds', () => {
+      for (const v of legate) {
+        expect(getBackgrounds(v), v).toEqual(getBackgrounds('dnd2024'))
+      }
+    })
   })
 
   describe('getRules / getMaxLevel', () => {
-    it('dnd5e max level is 20', () => {
-      expect(getMaxLevel('dnd5e')).toBe(20)
-      expect(getRules('dnd5e').maxLevel).toBe(20)
+    it('dnd2024 max level is 20', () => {
+      expect(getMaxLevel('dnd2024')).toBe(20)
+      expect(getRules('dnd2024').maxLevel).toBe(20)
     })
 
-    it('brancalonia max level is 6 (Setting Book cap)', () => {
-      expect(getMaxLevel('brancalonia')).toBe(6)
-      expect(getRules('brancalonia').maxLevel).toBe(6)
+    it('a legacy variant argument gets the 2024 rules, cap included', () => {
+      // Niente tetto al 6° né standard d'argento: quelle varianti sono fuori
+      // dal fork, e lo stato legato è coagito a dnd2024.
+      for (const v of legate) {
+        expect(getMaxLevel(v), v).toBe(20)
+        expect(getRules(v), v).toEqual(getRules('dnd2024'))
+      }
     })
 
-    it('brancalonia static rules agree with the loaded variant rules', () => {
-      expect(getBrancaloniaRules('brancalonia')?.maxLevel).toBe(getMaxLevel('brancalonia'))
-    })
-
-    it('apocalisse max level is 20', () => {
-      expect(getMaxLevel('apocalisse')).toBe(20)
-    })
-
-    it('brancalonia uses silver standard', () => {
-      expect(getRules('brancalonia').currencyStandard).toBe('silver')
-    })
-
-    it('dnd5e uses gold standard', () => {
-      expect(getRules('dnd5e').currencyStandard).toBe('gold')
+    it('dnd2024 uses gold standard', () => {
+      expect(getRules('dnd2024').currencyStandard).toBe('gold')
     })
   })
 
   describe('getEquipment', () => {
     it('returns equipment data with weapons and armor', () => {
-      const eq = getEquipment('dnd5e')
+      const eq = getEquipment('dnd2024')
       expect(eq).toBeDefined()
       expect(eq.simpleWeapons.length).toBeGreaterThan(0)
       expect(eq.martialWeapons.length).toBeGreaterThan(0)
@@ -134,7 +129,7 @@ describe('data loader', () => {
 
   describe('getSpells', () => {
     it('returns spells', () => {
-      const spells = getSpells('dnd5e')
+      const spells = getSpells('dnd2024')
       expect(spells.length).toBeGreaterThan(0)
       expect(spells[0]).toHaveProperty('name')
       expect(spells[0]).toHaveProperty('level')
@@ -189,34 +184,36 @@ describe('data loader', () => {
     })
   })
 
-  // Le funzioni sugli incantesimi leggevano sempre le classi del 2014, senza
-  // guardare la variante: un bardo del 2024 (che prepara) veniva contato con la
-  // tabella «incantesimi conosciuti» del 2014, e un guerriero del 2024 (che nei
-  // nostri dati non lancia) riceveva gli slot del terzo incantatore 2014.
-  describe('incantesimi: le funzioni guardano la variante', () => {
+  // Nel 2024 tutti gli incantatori preparano, e il numero viene dalla colonna
+  // «Incantesimi preparati» della tabella di classe, non da una formula. Un
+  // argomento di variante legata non deve far tornare il modello vecchio:
+  // legge le stesse classi 2024.
+  describe('incantesimi: modello 2024, argomento legato coagito', () => {
     const mods = { str: 0, dex: 0, con: 0, int: 3, wis: 2, cha: 3 }
 
-    it('il bardo è known-caster nel 2014 e prepared-caster nel 2024', () => {
-      expect(getSpellcastingProfile('bard', 5, mods, 'dnd5e').mode).toBe('known')
+    it('il bardo è prepared-caster, anche con argomento legato', () => {
       expect(getSpellcastingProfile('bard', 5, mods, 'dnd2024').mode).toBe('prepared')
-    })
-
-    it('stregone, warlock e ranger cambiano tipo di incantatore nel 2024', () => {
-      for (const id of ['sorcerer', 'warlock', 'ranger']) {
-        expect(getSpellcastingProfile(id, 5, mods, 'dnd5e').mode, id).toBe('known')
-        expect(getSpellcastingProfile(id, 5, mods, 'dnd2024').mode, id).toBe('prepared')
+      for (const v of legate) {
+        expect(getSpellcastingProfile('bard', 5, mods, v).mode, v).toBe('prepared')
       }
     })
 
-    it('nel 2024 il numero di incantesimi preparati viene dalla tabella di classe', () => {
-      // Colonna «Incantesimi preparati» dell'SRD 5.2.1, non la formula 2014.
+    it('stregone, warlock e ranger sono prepared-caster nel 2024', () => {
+      for (const id of ['sorcerer', 'warlock', 'ranger']) {
+        expect(getSpellcastingProfile(id, 5, mods, 'dnd2024').mode, id).toBe('prepared')
+        expect(getSpellcastingProfile(id, 5, mods, 'dnd5e').mode, id).toBe('prepared')
+      }
+    })
+
+    it('il numero di incantesimi preparati viene dalla tabella di classe', () => {
+      // Colonna «Incantesimi preparati» dell'SRD 5.2.1, non una formula.
       expect(getSpellcastingProfile('bard', 5, mods, 'dnd2024').spellsCount).toBe(9)
-      expect(getSpellcastingProfile('bard', 5, mods, 'dnd5e').spellsCount).toBe(8)
+      expect(getSpellcastingProfile('bard', 5, mods, 'dnd5e').spellsCount).toBe(9)
     })
 
     it('nel 2024 il conteggio non dipende dalla caratteristica', () => {
-      // Nel 2014 il preparato è «modificatore + livello»; nel 2024 è stampato.
-      // Se cambiando il modificatore il numero si muove, è tornata la formula.
+      // Il numero è stampato in tabella. Se cambiando il modificatore si
+      // muove, è tornata una formula al posto della colonna.
       const alto = { str: 0, dex: 0, con: 0, int: 5, wis: 5, cha: 5 }
       const basso = { str: 0, dex: 0, con: 0, int: -1, wis: -1, cha: -1 }
       for (const id of ['bard', 'cleric', 'druid', 'paladin', 'ranger', 'sorcerer', 'warlock', 'wizard']) {
@@ -227,29 +224,33 @@ describe('data loader', () => {
       }
     })
 
-    it('nel 2014 il prepared-caster resta modificatore + livello (minimo 1)', () => {
-      expect(getSpellcastingProfile('wizard', 3, mods, 'dnd5e').spellsCount).toBe(6)
-      expect(getSpellcastingProfile('wizard', 1, { ...mods, int: -3 }, 'dnd5e').spellsCount).toBe(1)
+    it('il mago segue la tabella anche con modificatore negativo', () => {
+      expect(getSpellcastingProfile('wizard', 3, mods, 'dnd2024').spellsCount).toBe(6)
+      expect(getSpellcastingProfile('wizard', 1, { ...mods, int: -3 }, 'dnd2024').spellsCount).toBe(4)
     })
 
-    it('il guerriero lancia nel 2014 e non lancia nel 2024', () => {
-      // Nei dati del 2024 non ci sono Cavaliere Mistico né Furfante Arcano:
-      // guerriero e ladro hanno spellcasting null e non devono ricevere slot.
-      expect(Object.keys(getSpellSlots('fighter', 5, 'dnd5e')).length).toBeGreaterThan(0)
-      expect(getSpellSlots('fighter', 5, 'dnd2024')).toEqual({})
-      expect(getSpellSlots('rogue', 5, 'dnd2024')).toEqual({})
-      expect(getSpellcastingProfile('fighter', 5, mods, 'dnd2024').mode).toBe('none')
+    it('guerriero e ladro non lanciano nel 2024', () => {
+      // Nei dati SRD 5.2.1 non ci sono sottoclassi incantatrici per loro:
+      // spellcasting null, niente slot del terzo incantatore, nemmeno con
+      // argomento legato.
+      for (const v of ['dnd2024', ...legate] as GameVariant[]) {
+        expect(getSpellSlots('fighter', 5, v), v).toEqual({})
+        expect(getSpellSlots('rogue', 5, v), v).toEqual({})
+        expect(getSpellcastingProfile('fighter', 5, mods, v).mode, v).toBe('none')
+      }
     })
 
-    it('gli slot del mago non cambiano fra 2014 e 2024 (stessa tabella a incantatore pieno)', () => {
-      expect(getSpellSlots('wizard', 5, 'dnd2024')).toEqual(getSpellSlots('wizard', 5, 'dnd5e'))
-      expect(getCantripsKnown('wizard', 1, 'dnd2024')).toBe(getCantripsKnown('wizard', 1, 'dnd5e'))
+    it('gli slot del mago sono quelli a incantatore pieno, per qualunque argomento', () => {
+      expect(getSpellSlots('wizard', 5, 'dnd2024')).toEqual({ 1: 4, 2: 3, 3: 2 })
+      expect(getSpellSlots('wizard', 5, 'dnd5e')).toEqual({ 1: 4, 2: 3, 3: 2 })
+      expect(getCantripsKnown('wizard', 1, 'dnd2024'))
+        .toBe(getCantripsKnown('wizard', 1, 'dnd5e'))
     })
 
-    it('senza variante il comportamento resta quello del 2014 (chiamanti già scritti)', () => {
-      expect(getSpellSlots('wizard', 1)).toEqual(getSpellSlots('wizard', 1, 'dnd5e'))
-      expect(getCantripsKnown('bard', 4)).toBe(getCantripsKnown('bard', 4, 'dnd5e'))
-      expect(getSpellsKnownCount('bard', 5, mods)).toBe(8)
+    it('senza variante il comportamento è quello del 2024', () => {
+      expect(getSpellSlots('wizard', 1)).toEqual(getSpellSlots('wizard', 1, 'dnd2024'))
+      expect(getCantripsKnown('bard', 4)).toBe(getCantripsKnown('bard', 4, 'dnd2024'))
+      expect(getSpellsKnownCount('bard', 5, mods)).toBe(9)
     })
 
     it('getSpellsKnownCount dà il numero vero anche nel 2024', () => {
@@ -262,10 +263,7 @@ describe('data loader', () => {
       expect(getSpellsKnownCount('fighter', 5, mods, 'dnd2024')).toBe(0)
     })
 
-    /**
-     * La progressione importata, confrontata dove conta con la variante 2014
-     * che le sta accanto: sono due modelli diversi e devono restare tali.
-     */
+    /** La progressione importata dalla colonna «Incantesimi preparati». */
     describe('la colonna «Incantesimi preparati» del 2024', () => {
       const zero = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 }
       const conteggio = (id: string, lv: number, v: GameVariant) =>
@@ -308,40 +306,34 @@ describe('data loader', () => {
         expect(conteggio('bard', 99, 'dnd2024')).toBe(22)
       })
 
-      it('il 2014 non si muove: resta modificatore + livello, per tutte le sue varianti', () => {
+      it('un argomento legato legge la stessa colonna 2024, non una formula', () => {
         const mods14 = { str: 0, dex: 0, con: 0, int: 3, wis: 2, cha: 1 }
-        for (const v of ['dnd5e', 'brancalonia', 'apocalisse'] as GameVariant[]) {
-          // Mago: INT +3 al 5° → 8 preparati, non i 9 della tabella 2024.
-          expect(getSpellcastingProfile('wizard', 5, mods14, v).spellsCount, v).toBe(8)
-          expect(getSpellcastingProfile('cleric', 5, mods14, v).spellsCount, v).toBe(7)
-          expect(getSpellcastingProfile('druid', 1, mods14, v).spellsCount, v).toBe(3)
-          // Bardo, stregone, ranger e warlock nel 2014 conoscono, non preparano.
-          expect(getSpellcastingProfile('bard', 5, mods14, v).mode, v).toBe('known')
-          expect(getSpellcastingProfile('sorcerer', 5, mods14, v).mode, v).toBe('known')
-          expect(getSpellcastingProfile('ranger', 5, mods14, v).mode, v).toBe('known')
-          expect(getSpellcastingProfile('warlock', 5, mods14, v).mode, v).toBe('known')
+        for (const v of legate) {
+          // Mago al 5°: 9 preparati da tabella, non INT+livello.
+          expect(getSpellcastingProfile('wizard', 5, mods14, v).spellsCount, v).toBe(9)
+          expect(getSpellcastingProfile('cleric', 5, mods14, v).spellsCount, v).toBe(9)
+          expect(getSpellcastingProfile('druid', 1, mods14, v).spellsCount, v).toBe(4)
+          // E tutti preparano: niente known-caster delle varianti rimosse.
+          for (const id of ['bard', 'sorcerer', 'ranger', 'warlock']) {
+            expect(getSpellcastingProfile(id, 5, mods14, v).mode, `${v}/${id}`).toBe('prepared')
+          }
         }
-        // E il numero del 2014 continua a seguire la caratteristica.
-        expect(getSpellcastingProfile('wizard', 5, { ...mods14, int: 0 }, 'dnd5e').spellsCount).toBe(5)
+        // E il numero non segue la caratteristica nemmeno con argomento legato.
+        expect(getSpellcastingProfile('wizard', 5, { ...mods14, int: 0 }, 'dnd5e').spellsCount).toBe(9)
       })
     })
 
-    it('il burattinaio di Brancalonia è una classe conosciuta e non lancia', () => {
-      // Vive fuori dall'elenco 2014: cercandolo solo lì non lo si trovava.
-      const branca = getClasses('brancalonia').find(c => c.id === 'burattinaio')
-      expect(branca).toBeDefined()
-      expect(getSpellcastingProfile('burattinaio', 6, mods, 'brancalonia').mode).toBe('none')
-    })
-
-    it('Brancalonia e Apocalisse restano sul telaio 2014', () => {
-      for (const v of ['brancalonia', 'apocalisse'] as GameVariant[]) {
-        expect(getSpellcastingProfile('bard', 5, mods, v).mode, v).toBe('known')
-        expect(getSpellSlots('wizard', 5, v), v).toEqual(getSpellSlots('wizard', 5, 'dnd5e'))
+    it('una classe di una variante rimossa non esiste nei dati 2024', () => {
+      // Il burattinaio era una classe propria di un'altra variante: nel fork
+      // non è nell'elenco, e il suo profilo è quello di chi non lancia.
+      for (const v of ['dnd2024', ...legate] as GameVariant[]) {
+        expect(getClasses(v).find(c => c.id === 'burattinaio'), v).toBeUndefined()
+        expect(getSpellcastingProfile('burattinaio', 6, mods, v).mode, v).toBe('none')
       }
     })
 
-    it('ogni variante risponde per ogni sua classe senza esplodere', () => {
-      for (const v of variants) {
+    it('ogni argomento, legato o no, risponde per ogni classe 2024 senza esplodere', () => {
+      for (const v of [...variants, ...legate]) {
         for (const cls of getClasses(v)) {
           const p = getSpellcastingProfile(cls.id, 5, mods, v)
           expect(['none', 'known', 'prepared'], `${v}/${cls.id}`).toContain(p.mode)
@@ -352,26 +344,24 @@ describe('data loader', () => {
   })
 
   describe('getAvailableLanguages', () => {
-    it('dnd5e includes Common', () => {
-      expect(getAvailableLanguages('dnd5e')).toContain('Common')
+    it('dnd2024 includes Common', () => {
+      expect(getAvailableLanguages('dnd2024')).toContain('Common')
     })
 
-    it('all variants return languages', () => {
-      for (const v of variants) {
+    it('every argument returns the same languages', () => {
+      for (const v of [...variants, ...legate]) {
+        expect(getAvailableLanguages(v), v).toEqual(getAvailableLanguages('dnd2024'))
         expect(getAvailableLanguages(v).length).toBeGreaterThan(0)
       }
     })
   })
 
-  describe('variant-specific rules', () => {
-    it('getBrancaloniaRules returns rules for brancalonia', () => {
-      expect(getBrancaloniaRules('brancalonia')).not.toBeNull()
-      expect(getBrancaloniaRules('dnd5e')).toBeNull()
-    })
-
-    it('getApocalisseRules returns rules for apocalisse', () => {
-      expect(getApocalisseRules('apocalisse')).not.toBeNull()
-      expect(getApocalisseRules('dnd5e')).toBeNull()
+  describe('regole delle varianti rimosse', () => {
+    it('gli stub tornano null per qualunque argomento: quei dati non ci sono', () => {
+      for (const v of [...variants, ...legate]) {
+        expect(getBrancaloniaRules(v), v).toBeNull()
+        expect(getApocalisseRules(v), v).toBeNull()
+      }
     })
   })
 
@@ -385,7 +375,7 @@ describe('data loader', () => {
 
     it('copre ogni variante di GAME_VARIANTS, senza campi vuoti', () => {
       for (const v of GAME_VARIANTS) {
-        const info = VARIANT_INFO[v]
+        const info = VARIANT_INFO[v]!
         expect(info, `manca il descrittore di ${v}`).toBeDefined()
         expect(info.id).toBe(v)
         for (const campo of campiObbligatori) {
@@ -395,20 +385,10 @@ describe('data loader', () => {
     })
 
     it('dà a ogni variante colori suoi: il distintivo è l\'unico segno che le distingue', () => {
-      const distintivi = GAME_VARIANTS.map(v => VARIANT_INFO[v].badge)
+      const distintivi = GAME_VARIANTS.map(v => VARIANT_INFO[v]!.badge)
       expect(new Set(distintivi).size).toBe(GAME_VARIANTS.length)
     })
 
-    it('non tiene link a metà: o è https, o il campo è vuoto e il link non si mostra', () => {
-      for (const v of GAME_VARIANTS) {
-        const { publisherUrl, amazonUrl } = VARIANT_INFO[v]
-        for (const url of [publisherUrl, amazonUrl]) {
-          if (url !== '') expect(url, `${v}: ${url}`).toMatch(/^https:\/\//)
-        }
-        // Almeno un negozio, altrimenti il riquadro promozionale non ha motivo di esistere
-        expect(publisherUrl || amazonUrl, `${v} non ha nessun negozio`).toBeTruthy()
-      }
-    })
 
     /**
      * I link all'editore portavano un codice di affiliazione, e uno puntava al
@@ -416,24 +396,12 @@ describe('data loader', () => {
      * vendite di chi le presta i contenuti, mentre in home dichiara «senza
      * pubblicità». Rimetterlo dev'essere una decisione, non una svista.
      */
-    it('nessun link porta un codice di affiliazione', () => {
-      for (const v of GAME_VARIANTS) {
-        const { publisherUrl, amazonUrl } = VARIANT_INFO[v]
-        for (const url of [publisherUrl, amazonUrl]) {
-          expect(url, `${v}: ${url}`).not.toMatch(/affiliate|[?&]tag=|amzn\.to/i)
-        }
-      }
-    })
 
-    it('le due ambientazioni Acheron mandano a casa loro, non a un rivenditore', () => {
-      for (const v of ['brancalonia', 'apocalisse'] as const) {
-        expect(VARIANT_INFO[v].publisherUrl, v).toMatch(/^https:\/\/www\.acheron\.it\//)
-        expect(VARIANT_INFO[v].publisherLabel, v).toBe('Acheron Games')
+    it('ricade su dnd2024 per i personaggi salvati prima delle varianti, e per quelle legate', () => {
+      expect(variantInfo(undefined).id).toBe('dnd2024')
+      for (const v of legate) {
+        expect(variantInfo(v).id, v).toBe('dnd2024')
       }
-    })
-
-    it('ricade su dnd5e per i personaggi salvati prima delle varianti', () => {
-      expect(variantInfo(undefined).id).toBe('dnd5e')
     })
 
     it('HOME_VARIANT_ORDER mostra tutte le varianti, ognuna una volta sola', () => {
@@ -442,32 +410,32 @@ describe('data loader', () => {
   })
 
   // Ultimo blocco del file: azzera le cache, quindi deve girare dopo tutto il resto.
-  describe('cache per variante', () => {
+  describe('cache dei dati 2024', () => {
     afterAll(async () => {
-      await Promise.all(variants.map(v => preloadVariantData(v)))
+      await preloadVariantData('dnd2024')
     })
 
-    it('isVariantLoaded non scambia il 2024 per il 2014', async () => {
+    it('isVariantLoaded segue l\'unica cache: un argomento legato carica il 2024', async () => {
       _resetCaches()
       expect(isVariantLoaded('dnd2024')).toBe(false)
+      expect(isVariantLoaded('dnd5e')).toBe(false)
+      // Chiedere i dati con l'argomento legato carica quelli 2024: non esiste
+      // una seconda cache da confondere con la prima.
       await preloadVariantData('dnd5e')
       expect(isVariantLoaded('dnd5e')).toBe(true)
-      // Specie, classi e background del 2024 non sono ancora arrivati
-      expect(isVariantLoaded('dnd2024')).toBe(false)
-      await preloadVariantData('dnd2024')
       expect(isVariantLoaded('dnd2024')).toBe(true)
+      expect(getClasses('dnd2024').length).toBe(12)
     })
 
-    it('ensureSpellData porta anche i dati del 2024, non solo quelli del 2014', async () => {
+    it('ensureSpellData porta i dati del 2024, anche con argomento legato', async () => {
       _resetCaches()
-      await ensureSpellData('dnd2024')
-      // Senza le classi del 2024 il passo incantesimi vedeva una lista vuota e
-      // ricadeva sui trucchetti e sugli slot del 2014.
+      await ensureSpellData('brancalonia')
+      // Senza le classi del 2024 il passo incantesimi vedrebbe una lista vuota.
       expect(getClasses('dnd2024').length).toBeGreaterThan(0)
       expect(getSpellcastingProfile('bard', 5, { str: 0, dex: 0, con: 0, int: 3, wis: 2, cha: 3 }, 'dnd2024').mode).toBe('prepared')
     })
 
-    it('_resetCaches svuota anche i dati del 2024', async () => {
+    it('_resetCaches svuota i dati del 2024', async () => {
       await preloadVariantData('dnd2024')
       expect(getRaces('dnd2024').length).toBeGreaterThan(0)
       _resetCaches()

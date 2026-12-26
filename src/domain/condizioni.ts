@@ -32,8 +32,20 @@ function escapeRegex(s: string): string {
  * «priv(o|a|i|e) di sensi», non «privo di sens(o|a|i|e)».
  *
  * In inglese i nomi sono invariabili e si cerca la parola così com'è.
+ *
+ * In portoghese gli aggettivi si accordano come in italiano («cego»,
+ * «cega», «cegos», «cegas»), con le eccezioni di «invisível»/«invisíveis»,
+ * «inconsciente»/«inconscientes» e del sostantivo «exaustão»/«exaustões».
  */
 export function formeDelNome(nome: string, locale: string): string {
+  if (locale === 'pt') {
+    const p = escapeRegex(nome)
+    if (/ão$/i.test(nome)) return `${p.slice(0, -2)}(?:ão|ões)`
+    if (/ível$/i.test(nome)) return `${p.slice(0, -2)}(?:el|eis)`
+    if (/o$/i.test(nome)) return `${p.slice(0, -1)}[oa]s?`
+    if (/e$/i.test(nome)) return `${p}s?`
+    return p
+  }
   if (locale !== 'it') return escapeRegex(nome)
   const parti = nome.split(' ')
   const prima = parti[0] ?? ''
@@ -45,8 +57,22 @@ export function formeDelNome(nome: string, locale: string): string {
   return p + coda
 }
 
-function nomeDi(c: Condition, locale: string): string {
-  return locale === 'it' ? c.nameIt : c.name
+/**
+ * I nomi da cercare per una condizione, con la lingua di ciascuno (serve a
+ * `formeDelNome`, che flette secondo la lingua del nome, non dell'interfaccia).
+ *
+ * In portoghese si cerca anche il nome inglese: i testi PT del fork citano
+ * ancora condizioni in inglese, e quel nome deve restare apribile.
+ */
+function nomiDi(c: Condition, locale: string): { nome: string; lingua: string }[] {
+  if (locale === 'it') return [{ nome: c.nameIt, lingua: 'it' }]
+  if (locale === 'pt' && c.namePt) {
+    return [
+      { nome: c.namePt, lingua: 'pt' },
+      { nome: c.name, lingua: 'en' },
+    ]
+  }
+  return [{ nome: c.name, lingua: 'en' }]
 }
 
 /**
@@ -64,7 +90,8 @@ export function annotaCondizioni(
   // Le alternative più lunghe per prime: «privo di sensi» non deve perdere
   // contro un'eventuale alternativa più corta che ne pareggi l'inizio.
   const voci = condizioni
-    .map(c => ({ condizione: c, forma: formeDelNome(nomeDi(c, locale), locale) }))
+    .flatMap(c => nomiDi(c, locale)
+      .map(({ nome, lingua }) => ({ condizione: c, forma: formeDelNome(nome, lingua) })))
     .sort((a, b) => b.forma.length - a.forma.length)
 
   const combinata = new RegExp(voci.map(v => `(?:${v.forma})`).join('|'), 'giu')

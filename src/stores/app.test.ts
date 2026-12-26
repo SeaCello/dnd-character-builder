@@ -31,10 +31,10 @@ describe('useAppStore', () => {
     setActivePinia(createPinia())
   })
 
-  it('initializes with step 0 and 9 total steps', () => {
+  it('initializes with step 0 and 8 total steps (sem seleção de sistema)', () => {
     const store = useAppStore()
     expect(store.currentStep).toBe(0)
-    expect(store.totalSteps).toBe(9)
+    expect(store.totalSteps).toBe(8)
   })
 
   it('navigates forward through steps', () => {
@@ -125,36 +125,36 @@ describe('useAppStore', () => {
 
   describe('riallineamento del passo al personaggio', () => {
     it('senza variante non si va oltre il primo passo', () => {
-      expect(furthestAllowedStep({})).toBe(0)
+      expect(furthestAllowedStep({})).toBe(1)
     })
 
     it('la variante da sola arriva fino alla razza', () => {
-      expect(furthestAllowedStep({ variant: 'dnd5e' })).toBe(2)
+      expect(furthestAllowedStep({ variant: 'dnd2024' })).toBe(1)
     })
 
     it('con razza si arriva alla classe, con classe al background', () => {
-      expect(furthestAllowedStep({ variant: 'dnd5e', race: 'human' })).toBe(3)
-      expect(furthestAllowedStep({ variant: 'dnd5e', race: 'human', className: 'fighter' })).toBe(4)
+      expect(furthestAllowedStep({ variant: 'dnd2024', race: 'human' })).toBe(2)
+      expect(furthestAllowedStep({ variant: 'dnd2024', race: 'human', className: 'fighter' })).toBe(3)
     })
 
     it('completo si arriva al riepilogo', () => {
       expect(furthestAllowedStep({
-        variant: 'dnd5e', race: 'human', className: 'fighter', background: 'soldier',
-      })).toBe(8)
+        variant: 'dnd2024', race: 'human', className: 'fighter', background: 'soldier',
+      })).toBe(7)
     })
 
     it('abbassa un passo ripescato troppo avanti', () => {
       const store = useAppStore()
-      store.setStep(8)
-      store.clampStepToProgress({ variant: 'dnd5e' })
-      expect(store.currentStep).toBe(2)
+      store.setStep(7)
+      store.clampStepToProgress({ variant: 'dnd2024' })
+      expect(store.currentStep).toBe(1)
     })
 
     it('non sposta in avanti chi è indietro di suo', () => {
       const store = useAppStore()
       store.setStep(1)
       store.clampStepToProgress({
-        variant: 'dnd5e', race: 'human', className: 'fighter', background: 'soldier',
+        variant: 'dnd2024', race: 'human', className: 'fighter', background: 'soldier',
       })
       expect(store.currentStep).toBe(1)
     })

@@ -193,7 +193,21 @@
     "slots": "slot",
     "showDetail": "Dettagli di {name}",
     "atHigherLevels": "A livelli superiori",
-    "srdCredit": "Testo italiano dall'SRD di Wizards of the Coast, CC-BY-4.0 —"
+    "srdCredit": "Testo italiano dall'SRD di Wizards of the Coast, CC-BY-4.0 —",
+    "grantedTitle": "Incantesimi sempre preparati / concessi",
+    "grantedLocked": "Sempre preparato — non può essere rimosso",
+    "grantedFuture": "Si sblocca al livello {level}",
+    "freeCasts": "{count} lancio/i gratuito/i per riposo lungo",
+    "originClass": "Concesso dalla classe",
+    "originSubclass": "Concesso dalla sottoclasse",
+    "originSpecies": "Concesso dalla specie",
+    "originBackground": "Concesso dal background",
+    "originFeat": "Concesso da un talento",
+    "originChoice": "La tua scelta",
+    "speciesAbility": "Caratteristica da incantatore per gli incantesimi della specie",
+    "magicInitiateTitle": "Incantesimi di Iniziato alla magia",
+    "landType": "Terreno del Circolo della Terra",
+    "orderCantrip": "Trucchetto dell'ordine"
   },
   "details": {
     "title": "Dettagli del Personaggio",
@@ -379,7 +393,8 @@
     "missing": "Blade Ward e Hex non stanno nell'SRD 5.1 ma nel Player's Handbook: l'app ne mostra il nome italiano e la descrizione sintetica inglese, senza testo integrale. Gli incantesimi di Brancalonia e Apocalisse sono materiale di Acheron Games e hanno la loro descrizione nei rispettivi dati.",
     "moreTitle": "Tutte le fonti",
     "more": "L'elenco completo di ciò che l'app spedisce e da dove viene sta in DATA-SOURCES.md, nel repository.",
-    "moreLink": "Vedi DATA-SOURCES.md"
+    "moreLink": "Vedi DATA-SOURCES.md",
+    "srdAttribution": "Quest'opera include materiale tratto dal System Reference Document 5.2.1 (\"SRD 5.2.1\") di Wizards of the Coast LLC, disponibile all'indirizzo https://www.dndbeyond.com/srd. Il SRD 5.2.1 è concesso in licenza ai sensi della licenza di attribuzione 4.0 Internazionale di Creative Commons, disponibile all'indirizzo https://creativecommons.org/licenses/by/4.0/legalcode."
   },
   "privacy": {
     "title": "Privacy Policy",

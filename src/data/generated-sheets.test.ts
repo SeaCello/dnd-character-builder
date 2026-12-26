@@ -7,7 +7,7 @@ import {
 import { SKILLS } from './dnd5e/skills'
 import type { GameVariant } from '@/stores/app'
 
-const VARIANTS: GameVariant[] = ['dnd5e', 'dnd2024', 'brancalonia', 'apocalisse']
+const VARIANTS: GameVariant[] = ['dnd2024']
 const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const
 const skillIds = new Set(SKILLS.map(s => s.id))
 
@@ -17,7 +17,7 @@ const skillIds = new Set(SKILLS.map(s => s.id))
  * non è collegata bene — dati mancanti, classe di un'altra edizione,
  * incantesimo che quella classe non può lanciare — qui salta fuori.
  */
-describe('scheda generata per ogni sistema', () => {
+describe('scheda generata (D&D 2024)', () => {
   beforeAll(async () => {
     setActivePinia(createPinia())
     for (const v of VARIANTS) await preloadVariantData(v)
@@ -107,36 +107,6 @@ describe('scheda generata per ogni sistema', () => {
 
 
 
-  it('in Apocalisse ogni Ultimo ha una Virtù e un Peccato', async () => {
-    // Nel manuale sostituiscono l'allineamento: non possono restare vuoti.
-    const { apocalisseRules } = await import('./apocalisse/rules')
-    const virtues = new Set(apocalisseRules.virtues.map(v => v.id))
-    const sins = new Set(apocalisseRules.sins.map(s => s.id))
-    for (let i = 0; i < 15; i++) {
-      const c = generateRandomCharacter('apocalisse')
-      expect(virtues, `virtù "${c.virtue}"`).toContain(c.virtue)
-      expect(sins, `peccato "${c.sin}"`).toContain(c.sin)
-      // Il Marchio è facoltativo, ma se c'è deve avere uno spirito coerente
-      if (c.mark) {
-        const mark = apocalisseRules.marks.find(m => m.id === c.mark)
-        expect(mark, c.mark).toBeDefined()
-        expect(mark!.spirits.map(s => s.id), `${c.mark}/${c.markSpirit}`).toContain(c.markSpirit)
-      } else {
-        expect(c.markSpirit).toBe('')
-      }
-    }
-  })
-
-  it("in Apocalisse l'Origine è insieme razza e background", () => {
-    // Il manuale presenta le Origini in formato background: sceglierle
-    // separatamente produceva un Risorto dal Limbo con il background di un
-    // Risorto dall'Inferno.
-    for (let i = 0; i < 15; i++) {
-      const c = generateRandomCharacter('apocalisse')
-      expect(c.background, `razza ${c.race}`).toBe(c.race)
-    }
-  })
-
   it('D&D 2024 prende i bonus di caratteristica dal background', () => {
     // Nel 2024 il background elenca tre caratteristiche: una sale di 2 e
     // un'altra di 1. Senza questo, un personaggio 2024 nascerebbe con i tiri
@@ -157,32 +127,28 @@ describe('scheda generata per ogni sistema', () => {
   it('salva i privilegi col nome pulito, così le traduzioni li trovano', async () => {
     // Il generatore incollava "(Lv.1)" nel nome: il riepilogo e la scheda PDF
     // restavano in inglese perché la ricerca in gameTerms falliva.
-    const { featureNamesIt } = await import('@/i18n/gameTerms')
+    const { featureNamesPt } = await import('@/i18n/gameTerms')
     for (const variant of VARIANTS) {
       const c = generateRandomCharacter(variant)
       for (const f of c.featuresTraits) {
         expect(f, `${variant}: ${f}`).not.toMatch(/\(Lv\.\d+\)/)
       }
-      // e almeno un privilegio deve avere una traduzione italiana
+      // e pelo menos uma característica deve ter tradução em português
       if (c.featuresTraits.length) {
-        const translated = c.featuresTraits.filter(f => featureNamesIt[f])
-        expect(translated.length, `${variant}: nessun privilegio tradotto`).toBeGreaterThan(0)
+        const translated = c.featuresTraits.filter(f => featureNamesPt[f])
+        expect(translated.length, `${variant}: nenhuma característica traduzida`).toBeGreaterThan(0)
       }
     }
   })
 
   it('D&D 2024 non eredita i bonus di caratteristica dalla specie', () => {
-    // Nel 2024 li dà il background: se una specie ne desse, avremmo mescolato
-    // le due edizioni.
+    // Nel 2024 li dà il background: se una specie ne desse, sarebbe un
+    // resíduo da 2014.
     for (let i = 0; i < 10; i++) {
       const c = generateRandomCharacter('dnd2024')
       const species = getRaces('dnd2024').find(r => r.id === c.race)!
       expect(Object.keys(species.abilityBonuses), c.race).toEqual([])
       expect(species.abilityScoreChoice, c.race).toBeUndefined()
     }
-    // Nel 2014 invece li dà la razza, e quei dati restano.
-    const anyBonus = Array.from({ length: 10 }, () => generateRandomCharacter('dnd5e'))
-      .some(c => Object.keys(c.racialBonuses).length > 0)
-    expect(anyBonus).toBe(true)
   })
 })

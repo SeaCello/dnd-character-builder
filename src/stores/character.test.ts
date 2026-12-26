@@ -9,7 +9,7 @@ import { GAME_VARIANTS } from './app'
 
 function makeMinimalCharacter(overrides: Partial<CharacterData> = {}): Partial<CharacterData> {
   return {
-    variant: 'dnd5e',
+    variant: 'dnd2024',
     race: 'human',
     className: 'fighter',
     level: 1,
@@ -31,7 +31,7 @@ describe('useCharacterStore', () => {
   describe('initialization', () => {
     it('starts with an empty character', () => {
       const store = useCharacterStore()
-      expect(store.character.variant).toBe('dnd5e')
+      expect(store.character.variant).toBe('dnd2024')
       expect(store.character.name).toBe('')
       expect(store.character.level).toBe(1)
       expect(store.character.abilityScores.str).toBe(10)
@@ -169,122 +169,44 @@ describe('useCharacterStore', () => {
   })
 
   /**
-   * Alcune sottoclassi concedono una competenza senza far scegliere niente.
-   * La scheda mostrava il privilegio in elenco — «Competenze Bonus» per il
-   * Guappo — e accanto a Intimidire il numero di chi non è competente.
+   * Le sottoclassi delle varianti rimosse concedevano competenze d'ufficio
+   * (il Guappo Intimidire, il Matador competenza e raddoppio). Nel fork solo
+   * 2024 quelle sottoclassi non esistono nei dati: sceglierle — come può
+   * capitare con una scheda legata — non concede niente e non tocca le
+   * competenze che il giocatore ha scelto lui.
    */
-  describe('competenze concesse da un privilegio', () => {
-    function guappoDiTerzo() {
+  describe('sottoclassi legate: nessuna competenza concessa nel 2024', () => {
+    it('il Guappo non esiste fra le sottoclassi del bardo 2024 e non dà Intimidire', () => {
       const store = useCharacterStore()
-      store.character.variant = 'brancalonia'
-      store.character.className = 'bard'
-      store.character.level = 3
-      store.syncClassAndLevel()
-      store.setSubclass('guappo')
-      return store
-    }
-
-    it('il Guappo di Brancalonia arriva competente in Intimidire', () => {
-      expect(guappoDiTerzo().character.skillProficiencies).toContain('intimidation')
-    })
-
-    it('cambiando collegio la competenza se ne va con lui', () => {
-      const store = guappoDiTerzo()
-      store.setSubclass('')
-      expect(store.character.skillProficiencies).not.toContain('intimidation')
-    })
-
-    it('ma non porta via quelle che vengono da altro', () => {
-      // Toglie solo ciò che il collegio precedente concedeva: le competenze di
-      // classe e di background vivono nello stesso elenco piatto, e una
-      // sostituzione secca le cancellerebbe.
-      const store = useCharacterStore()
-      store.character.variant = 'brancalonia'
       store.character.className = 'bard'
       store.character.level = 3
       store.character.skillProficiencies = ['persuasion', 'deception']
       store.syncClassAndLevel()
-      store.setSubclass('guappo')
-      store.setSubclass('')
+      expect(store.setSubclass('guappo')).toBeNull()
+      expect(store.character.subclass).toBe('')
       expect(store.character.skillProficiencies).toEqual(['persuasion', 'deception'])
     })
 
-    it("cambiando collegio se ne va anche se il giocatore l'aveva scelta lui", () => {
-      // Limite noto e accettato: l'elenco è piatto e non dice da dove viene
-      // ciascuna voce, quindi «tolgo quel che il collegio dava» non sa
-      // distinguere il caso in cui il giocatore l'aveva presa anche come
-      // competenza di classe. Si ricompra con un tocco nel passo Classe, dove
-      // Intimidire è fra le scelte del bardo; l'alternativa — non togliere mai
-      // — lascerebbe sulla scheda una competenza che il personaggio non ha,
-      // che è l'errore peggiore dei due.
+    it('il Matador non esiste fra le sottoclassi del ranger 2024 e non raddoppia niente', () => {
       const store = useCharacterStore()
-      store.character.variant = 'brancalonia'
+      store.character.className = 'ranger'
+      store.character.level = 3
+      store.syncClassAndLevel()
+      expect(store.setSubclass('mattatore')).toBeNull()
+      expect(store.character.skillProficiencies).not.toContain('performance')
+      expect(store.character.skillExpertise).not.toContain('performance')
+      expect(store.character.skillExpertise).not.toContain('animal-handling')
+    })
+
+    it('cambiare sottoclasse 2024 non porta via le competenze scelte dal giocatore', () => {
+      const store = useCharacterStore()
       store.character.className = 'bard'
       store.character.level = 3
       store.character.skillProficiencies = ['intimidation', 'persuasion']
       store.syncClassAndLevel()
-      store.setSubclass('guappo')
+      expect(store.setSubclass('college-of-lore')).not.toBeNull()
       store.setSubclass('')
-      expect(store.character.skillProficiencies).toEqual(['persuasion'])
-    })
-
-    it('e non la concede due volte se il personaggio l\'aveva già', () => {
-      const store = useCharacterStore()
-      store.character.variant = 'brancalonia'
-      store.character.className = 'bard'
-      store.character.level = 3
-      store.character.skillProficiencies = ['intimidation']
-      store.syncClassAndLevel()
-      store.setSubclass('guappo')
-      expect(store.character.skillProficiencies.filter(s => s === 'intimidation')).toHaveLength(1)
-    })
-
-    it('scendendo sotto il livello del privilegio la competenza si perde', () => {
-      // La sottoclasse del Guappo scatta al 3°: a livello 2 non c'è più né il
-      // privilegio né quello che concede.
-      const store = guappoDiTerzo()
-      store.character.level = 2
-      store.syncClassAndLevel()
-      expect(store.character.skillProficiencies).not.toContain('intimidation')
-    })
-  })
-
-  /**
-   * Matador e Bastione non concedono solo la competenza: la raddoppiano anche.
-   * Il raddoppio è scritto nel privilegio, non scelto, quindi non deve spendere
-   * uno slot di Maestria né comparire fra le opzioni del selettore.
-   */
-  describe('raddoppi concessi da un privilegio', () => {
-    function matadorDiTerzo() {
-      const store = useCharacterStore()
-      store.character.variant = 'brancalonia'
-      store.character.className = 'ranger'
-      store.character.level = 3
-      store.syncClassAndLevel()
-      store.setSubclass('mattatore')
-      return store
-    }
-
-    it('il Matador arriva competente e raddoppiato nelle due abilità', () => {
-      const store = matadorDiTerzo()
-      expect(store.character.skillProficiencies).toEqual(
-        expect.arrayContaining(['animal-handling', 'performance']))
-      expect(store.character.skillExpertise).toEqual(
-        expect.arrayContaining(['animal-handling', 'performance']))
-    })
-
-    it('cambiando cammino il raddoppio se ne va con la competenza', () => {
-      const store = matadorDiTerzo()
-      store.setSubclass('')
-      expect(store.character.skillExpertise).not.toContain('performance')
-      expect(store.character.skillProficiencies).not.toContain('performance')
-    })
-
-    it('e non porta via una Maestria scelta dal giocatore', () => {
-      const store = matadorDiTerzo()
-      store.character.skillExpertise = [...store.character.skillExpertise, 'stealth']
-      store.setSubclass('')
-      expect(store.character.skillExpertise).toEqual(['stealth'])
+      expect(store.character.skillProficiencies).toEqual(['intimidation', 'persuasion'])
     })
   })
 
@@ -344,7 +266,7 @@ describe('useCharacterStore', () => {
       const json = store.exportJson()
       const parsed = JSON.parse(json)
       expect(parsed.name).toBe('Test')
-      expect(parsed.variant).toBe('dnd5e')
+      expect(parsed.variant).toBe('dnd2024')
     })
 
     it('imports valid character JSON', () => {
@@ -352,9 +274,21 @@ describe('useCharacterStore', () => {
       const json = JSON.stringify(makeMinimalCharacter({ name: 'Imported' }))
       const { data, warnings } = store.importJson(json)
       expect(data.name).toBe('Imported')
-      expect(data.variant).toBe('dnd5e')
+      expect(data.variant).toBe('dnd2024')
       expect(data.race).toBe('human')
       expect(warnings).toContain('WARN_NO_HP')
+      expect(warnings).not.toContain('VARIANT_COERCED_TO_2024')
+    })
+
+    it('coagisce a dnd2024 una variante legata importata, con avviso', () => {
+      const store = useCharacterStore()
+      for (const variant of ['dnd5e', 'brancalonia', 'apocalisse'] as const) {
+        const json = JSON.stringify(makeMinimalCharacter({ variant, name: 'Legato' }))
+        const { data, warnings } = store.importJson(json)
+        expect(data.variant, variant).toBe('dnd2024')
+        expect(data.name, variant).toBe('Legato')
+        expect(warnings, variant).toContain('VARIANT_COERCED_TO_2024')
+      }
     })
 
     it('rejects invalid JSON string', () => {
@@ -368,21 +302,26 @@ describe('useCharacterStore', () => {
       expect(() => store.importJson('[1,2]')).toThrow('JSON_NOT_OBJECT')
     })
 
-    it('rejects missing variant', () => {
+    it('una variante mancante non è un errore: si coagisce a dnd2024', () => {
+      // Le schede salvate prima delle varianti non hanno il campo: nel fork
+      // l'unica variante è dnd2024, quindi si importa con avviso invece di
+      // rifiutare la scheda.
       const store = useCharacterStore()
       const json = JSON.stringify({ race: 'human', className: 'fighter', level: 1, abilityScores: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 } })
-      expect(() => store.importJson(json)).toThrow('VALIDATION:MISSING_VARIANT')
+      const { data, warnings } = store.importJson(json)
+      expect(data.variant).toBe('dnd2024')
+      expect(warnings).toContain('VARIANT_COERCED_TO_2024')
     })
 
     it('rejects missing race', () => {
       const store = useCharacterStore()
-      const json = JSON.stringify({ variant: 'dnd5e', className: 'fighter', level: 1, abilityScores: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 } })
+      const json = JSON.stringify({ variant: 'dnd2024', className: 'fighter', level: 1, abilityScores: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 } })
       expect(() => store.importJson(json)).toThrow('MISSING_RACE')
     })
 
     it('rejects missing className', () => {
       const store = useCharacterStore()
-      const json = JSON.stringify({ variant: 'dnd5e', race: 'human', level: 1, abilityScores: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 } })
+      const json = JSON.stringify({ variant: 'dnd2024', race: 'human', level: 1, abilityScores: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 } })
       expect(() => store.importJson(json)).toThrow('MISSING_CLASSNAME')
     })
 
@@ -437,17 +376,13 @@ describe('useCharacterStore', () => {
       expect((data as any).maliciousField).toBeUndefined()
     })
 
-    /**
-     * Impedisce il ritorno del difetto per cui 'dnd2024' mancava dalla lista
-     * bianca: il pulsante di import esisteva già, ma `importJson` sollevava
-     * MISSING_VARIANT e la pagina di condivisione mostrava l'errore.
-     */
-    it('accepts all four variants', () => {
+    it('accetta ogni variante di GAME_VARIANTS senza coagirla', () => {
       const store = useCharacterStore()
       for (const variant of GAME_VARIANTS) {
         const json = JSON.stringify(makeMinimalCharacter({ variant }))
-        const { data } = store.importJson(json)
+        const { data, warnings } = store.importJson(json)
         expect(data.variant).toBe(variant)
+        expect(warnings).not.toContain('VARIANT_COERCED_TO_2024')
       }
     })
   })
@@ -458,17 +393,18 @@ describe('useCharacterStore', () => {
       expect(store.isMulticlass).toBe(false)
     })
 
-    it('only works for dnd5e variant', () => {
+    it('funziona anche per una scheda legata, dopo la coercizione a dnd2024', () => {
       const store = useCharacterStore()
-      store.character.variant = 'brancalonia'
-      store.character.className = 'fighter'
+      const json = JSON.stringify(makeMinimalCharacter({ variant: 'brancalonia', level: 3 }))
+      store.importJson(json)
+      expect(store.character.variant).toBe('dnd2024')
       store.addMulticlass('wizard')
-      expect(store.character.classes).toHaveLength(0)
+      expect(store.character.classes.map(c => c.classId)).toEqual(['fighter', 'wizard'])
     })
 
     it('does not add the same class twice', () => {
       const store = useCharacterStore()
-      store.character.variant = 'dnd5e'
+      store.character.variant = 'dnd2024'
       store.character.className = 'fighter'
       store.character.hitDie = 10
       store.character.level = 3
@@ -478,67 +414,77 @@ describe('useCharacterStore', () => {
     })
   })
 
-  describe('variant level cap', () => {
-    it('refuses to level a brancalonia character past 6', () => {
+  describe('tetto di livello 2024', () => {
+    it('refuses to level past 20', () => {
       const store = useCharacterStore()
-      store.character.variant = 'brancalonia'
       store.character.className = 'fighter'
       store.character.hitDie = 10
-      store.character.level = 6
+      store.character.level = 20
       expect(store.levelUp()).toBeNull()
-      expect(store.character.level).toBe(6)
+      expect(store.character.level).toBe(20)
     })
 
-    it('still levels a brancalonia character up to 6', () => {
+    it('still levels up to 20', () => {
       const store = useCharacterStore()
-      store.character.variant = 'brancalonia'
       store.character.className = 'fighter'
       store.character.hitDie = 10
-      store.character.level = 5
+      store.character.level = 19
       expect(store.levelUp()).not.toBeNull()
-      expect(store.character.level).toBe(6)
+      expect(store.character.level).toBe(20)
     })
 
-    it('clamps saved brancalonia characters above the cap on hydration', async () => {
+    it('una scheda legata salvata sopra il vecchio tetto non viene tagliata: è coagita', async () => {
+      // Il tetto al 6° era di una variante rimossa: un personaggio legato di
+      // 10° rientra come dnd2024 di 10°, non viene riportato al 6°.
       const store = useCharacterStore()
       store.savedCharacters = [
         { ...makeMinimalCharacter({ variant: 'brancalonia', level: 10, id: 'over' }) },
       ] as CharacterData[]
       await nextTick()
-      expect(store.savedCharacters[0]!.level).toBe(6)
+      expect(store.savedCharacters[0]!.variant).toBe('dnd2024')
+      expect(store.savedCharacters[0]!.level).toBe(10)
     })
 
     it('leaves saved characters within the cap untouched', async () => {
       const store = useCharacterStore()
       store.savedCharacters = [
         { ...makeMinimalCharacter({ variant: 'brancalonia', level: 4, id: 'ok' }) },
-        { ...makeMinimalCharacter({ variant: 'dnd5e', level: 17, id: 'dnd' }) },
+        { ...makeMinimalCharacter({ level: 17, id: 'dnd' }) },
       ] as CharacterData[]
       await nextTick()
       expect(store.savedCharacters[0]!.level).toBe(4)
+      expect(store.savedCharacters[0]!.variant).toBe('dnd2024')
       expect(store.savedCharacters[1]!.level).toBe(17)
     })
 
-    it('clamps an imported over-cap character instead of rejecting it', () => {
+    it('un import legato sopra il vecchio tetto non viene tagliato né segnalato come tale', () => {
       const store = useCharacterStore()
       const json = JSON.stringify(makeMinimalCharacter({ variant: 'brancalonia', level: 9 }))
       const { data, warnings } = store.importJson(json)
-      expect(data.level).toBe(6)
-      expect(warnings).toContain('WARN_LEVEL_CLAMPED')
+      expect(data.variant).toBe('dnd2024')
+      expect(data.level).toBe(9)
+      expect(warnings).toContain('VARIANT_COERCED_TO_2024')
+      expect(warnings).not.toContain('WARN_LEVEL_CLAMPED')
     })
 
     it('does not warn when an imported character is within the cap', () => {
       const store = useCharacterStore()
-      const json = JSON.stringify(makeMinimalCharacter({ variant: 'brancalonia', level: 3 }))
+      const json = JSON.stringify(makeMinimalCharacter({ level: 3 }))
       const { data, warnings } = store.importJson(json)
       expect(data.level).toBe(3)
       expect(warnings).not.toContain('WARN_LEVEL_CLAMPED')
     })
+
+    it('un livello sopra il 20° importato è invalido', () => {
+      const store = useCharacterStore()
+      const json = JSON.stringify(makeMinimalCharacter({ level: 21 }))
+      expect(() => store.importJson(json)).toThrow('INVALID_LEVEL')
+    })
   })
 })
 
-describe('switching game variant', () => {
-  it('starts from a clean character so no cross-variant data survives', () => {
+describe('reset del personaggio', () => {
+  it('riparte da una scheda pulita dnd2024, senza dati legati superstiti', () => {
     const store = useCharacterStore()
     store.character.variant = 'brancalonia'
     store.character.race = 'marionette'
@@ -548,16 +494,14 @@ describe('switching game variant', () => {
     store.character.background = 'ambulant'
     store.character.name = 'Legnetto'
 
-    // What Step1Variant does when the player picks a different variant
     store.resetCharacter()
-    store.character.variant = 'apocalisse'
 
     expect(store.character.race).toBe('')
     expect(store.character.subrace).toBe('')
     expect(store.character.className).toBe('')
     expect(store.character.subclass).toBe('')
     expect(store.character.background).toBe('')
-    expect(store.character.variant).toBe('apocalisse')
+    expect(store.character.variant).toBe('dnd2024')
   })
 })
 
@@ -632,21 +576,6 @@ describe('salita e discesa di livello', () => {
     })
   }
 
-  it('Brancalonia: al 6° guerriero e ladro hanno tutti i privilegi', () => {
-    // Il 6° è il livello massimo di Brancalonia, e proprio lì la vecchia
-    // levelUp perdeva un privilegio per entrambe le classi.
-    for (const classId of ['fighter', 'rogue']) {
-      const climbing = seed('brancalonia', classId, 1)
-      for (let lv = 2; lv <= 6; lv++) climbing.levelUp()
-      const climbed = [...climbing.character.featuresTraits]
-
-      setActivePinia(createPinia())
-      const expected = seed('brancalonia', classId, 6).character.featuresTraits
-      expect(climbed, classId).toEqual(expected)
-      expect(climbed.length, classId).toBe(expected.length)
-    }
-  })
-
   /**
    * Impedisce il ritorno del difetto per cui levelDown non ricontrollava mai
    * `cls.subclassLevel`: un guerriero di 3° portato al 2° restava con
@@ -655,7 +584,7 @@ describe('salita e discesa di livello', () => {
   it('scendere sotto il livello di sblocco azzera la sottoclasse', () => {
     const store = useCharacterStore()
     store.resetCharacter()
-    store.character.variant = 'dnd5e'
+    store.character.variant = 'dnd2024'
     store.character.className = 'fighter'
     store.character.level = 3
     store.character.subclass = 'champion'
@@ -667,7 +596,7 @@ describe('salita e discesa di livello', () => {
     expect(store.character.level).toBe(2)
     expect(store.character.subclass).toBe('')
     // E i privilegi dell'archetipo se ne vanno con lui
-    const championFeatures = getClasses('dnd5e')
+    const championFeatures = getClasses('dnd2024')
       .find(c => c.id === 'fighter')!.subclasses
       .find(sc => sc.id === 'champion')!.features
       .map(f => f.name)
@@ -781,7 +710,7 @@ describe('scelta della sottoclasse', () => {
  */
 describe('multiclasse dal passo 3', () => {
   beforeAll(async () => {
-    await preloadVariantData('dnd5e')
+    await preloadVariantData('dnd2024')
   })
 
   beforeEach(() => {
@@ -793,7 +722,7 @@ describe('multiclasse dal passo 3', () => {
     setActivePinia(createPinia())
     const store = useCharacterStore()
     store.resetCharacter()
-    store.character.variant = 'dnd5e'
+    store.character.variant = 'dnd2024'
     store.character.className = classId
     store.character.level = level
     store.syncClassAndLevel()
@@ -823,7 +752,7 @@ describe('multiclasse dal passo 3', () => {
       const synced = primaryAt(primary, 5)
       synced.character.classes = [
         { classId: primary, subclass: synced.character.subclass, level: 5, hitDie: synced.character.hitDie },
-        { classId: secondary, subclass: '', level: 1, hitDie: getClasses('dnd5e').find(c => c.id === secondary)!.hitDie },
+        { classId: secondary, subclass: '', level: 1, hitDie: getClasses('dnd2024').find(c => c.id === secondary)!.hitDie },
       ]
       synced.character.level = 6
       synced.syncClassAndLevel()
@@ -832,7 +761,7 @@ describe('multiclasse dal passo 3', () => {
         .toEqual(synced.character.featuresTraits)
 
       // E il 1° livello della classe presa davvero c'è
-      const first = getClasses('dnd5e').find(c => c.id === secondary)!.features.filter(f => f.level === 1)
+      const first = getClasses('dnd2024').find(c => c.id === secondary)!.features.filter(f => f.level === 1)
       for (const feat of first) {
         expect(added.character.featuresTraits, `${secondary}: ${feat.name}`).toContain(feat.name)
       }
@@ -853,7 +782,7 @@ describe('multiclasse dal passo 3', () => {
       const store = primaryAt(primary, 5)
       store.character.classes = [
         { classId: primary, subclass: store.character.subclass, level: 5, hitDie: store.character.hitDie },
-        { classId: secondary, subclass: '', level: 1, hitDie: getClasses('dnd5e').find(c => c.id === secondary)!.hitDie },
+        { classId: secondary, subclass: '', level: 1, hitDie: getClasses('dnd2024').find(c => c.id === secondary)!.hitDie },
       ]
       store.character.level = 6
       store.syncClassAndLevel()
@@ -901,9 +830,9 @@ describe('persistenza del personaggio in corso', () => {
     const storage = memoryStorage()
     reload(storage)
     const before = useCharacterStore()
-    before.character.variant = 'brancalonia'
+    before.character.variant = 'dnd2024'
     before.character.name = 'Baldo'
-    before.character.race = 'morgante'
+    before.character.race = 'human'
     before.character.className = 'barbarian'
     before.character.level = 3
     await nextTick()
@@ -929,8 +858,11 @@ describe('persistenza del personaggio in corso', () => {
     reload(memoryStorage({ character: stored }))
 
     const store = useCharacterStore()
-    // Livello oltre il tetto della variante: va riportato al massimo
-    expect(store.character.level).toBe(getMaxLevel('brancalonia'))
+    // Variante legata coagita a dnd2024; il livello 9 è sotto il tetto 2024
+    // e non viene tagliato al vecchio massimo della variante rimossa.
+    expect(store.character.variant).toBe('dnd2024')
+    expect(store.character.level).toBe(9)
+    expect(store.character.level).toBeLessThanOrEqual(getMaxLevel('dnd2024'))
     // Campi aggiunti dopo: senza migrazione restavano undefined e facevano
     // esplodere ogni `.length` / `.find` sul multiclasse
     expect(Array.isArray(store.character.classes)).toBe(true)
@@ -975,12 +907,12 @@ describe('levelUpSaved', () => {
     expect(store.character.level).toBe(1)
   })
 
-  it('restituisce null oltre il tetto della variante e non cambia niente', () => {
+  it('restituisce null oltre il tetto 2024 e non cambia niente', () => {
     const store = useCharacterStore()
-    const maxLv = getMaxLevel('brancalonia')
+    const maxLv = getMaxLevel('dnd2024')
     store.savedCharacters.push({
       ...store.character,
-      id: 'al-massimo', variant: 'brancalonia', className: 'barbarian',
+      id: 'al-massimo', variant: 'dnd2024', className: 'barbarian',
       hitDie: 12, level: maxLv, maxHp: 60, classes: [],
     } as CharacterData)
 
@@ -1026,7 +958,7 @@ describe('hasUnsavedWork', () => {
  */
 describe('PF scritti a mano', () => {
   beforeAll(async () => {
-    await preloadVariantData('dnd5e')
+    await preloadVariantData('dnd2024')
   })
   beforeEach(() => setActivePinia(createPinia()))
 
@@ -1034,7 +966,7 @@ describe('PF scritti a mano', () => {
   function fighterAt5() {
     const store = useCharacterStore()
     store.resetCharacter()
-    store.character.variant = 'dnd5e'
+    store.character.variant = 'dnd2024'
     store.character.className = 'fighter'
     store.character.abilityScores = { str: 16, dex: 14, con: 13, int: 10, wis: 12, cha: 8 }
     store.character.level = 5
@@ -1134,7 +1066,7 @@ describe('PF scritti a mano', () => {
  */
 describe('import dei valori scritti a mano', () => {
   beforeAll(async () => {
-    await preloadVariantData('dnd5e')
+    await preloadVariantData('dnd2024')
   })
   beforeEach(() => setActivePinia(createPinia()))
 

@@ -28,7 +28,7 @@ export default defineConfig({
       manifest: {
         name: 'D&D Character Builder',
         short_name: 'DnD Builder',
-        description: 'Create and manage your D&D 5e, Brancalonia, and Apocalisse characters',
+        description: 'Create and manage your D&D 2024 (5.5e) characters — SRD 5.2.1',
         theme_color: '#292524',
         background_color: '#1c1917',
         display: 'standalone',
@@ -96,6 +96,7 @@ export default defineConfig({
           'assets/favicon-*.svg',
           'assets/game-dnd5e-spells-it-*.js',
           'assets/game-dnd24-spells-it-*.js',
+          'assets/spells-it-*.js',
         ],
         runtimeCaching: [
           {
@@ -110,7 +111,7 @@ export default defineConfig({
             // Il nome del file porta l'hash del build: una voce per edizione
             // per build, e maxEntries tiene solo le ultime quattro invece di
             // accumulare una copia per ogni versione mai visitata.
-            urlPattern: /\/assets\/game-dnd(?:5e|24)-spells-it-[^/]+\.js$/,
+            urlPattern: /\/assets\/(?:game-dnd(?:5e|24)-)?spells-it-[^/]+\.js$/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'spell-text-it',
@@ -133,25 +134,13 @@ export default defineConfig({
         manualChunks: {
           'pdf-lib': ['pdf-lib'],
           // WSG 3.3 + 3.8: Game data split per module — loaded on demand per wizard step
-          'game-dnd5e-races': ['./src/data/dnd5e/races.ts'],
-          'game-dnd5e-classes': ['./src/data/dnd5e/classes.ts'],
-          'game-dnd5e-backgrounds': ['./src/data/dnd5e/backgrounds.ts'],
           'game-dnd5e-spells': ['./src/data/dnd5e/spells.ts', './src/data/dnd5e/spells-4-9.ts'],
           // Il testo italiano integrale sta in un chunk suo, uno per edizione:
           // sono ~300 KB di prosa ciascuno e li scarica solo chi gioca in
           // italiano, solo nel passo incantesimi, solo per la sua variante.
-          'game-dnd5e-spells-it': ['./src/data/dnd5e/spells-it.ts'],
           'game-dnd24-spells-it': ['./src/data/dnd2024/spells-it.ts'],
           'game-dnd5e-equipment': ['./src/data/dnd5e/equipment.ts'],
           'game-dnd5e-rules': ['./src/data/dnd5e/rules.ts'],
-          'game-branca-races': ['./src/data/brancalonia/races.ts'],
-          'game-branca-classes': ['./src/data/brancalonia/classes.ts', './src/data/brancalonia/burattinaio.ts'],
-          'game-branca-backgrounds': ['./src/data/brancalonia/backgrounds.ts'],
-          'game-branca-rules': ['./src/data/brancalonia/rules.ts'],
-          'game-apo-races': ['./src/data/apocalisse/races.ts'],
-          'game-apo-classes': ['./src/data/apocalisse/classes.ts'],
-          'game-apo-backgrounds': ['./src/data/apocalisse/backgrounds.ts'],
-          'game-apo-rules': ['./src/data/apocalisse/rules.ts'],
         },
       },
     },

@@ -20,7 +20,10 @@ const FIXTURES = path.join(__dirname, '__fixtures__')
 
 /**
  * Tre export veri, prodotti dal «🎲 Casuale» prima che lo schema 2 esistesse:
- * nessuno dei tre ha `armorId`, `featureEntries` o `schemaVersion`.
+ * nessuno dei tre ha `armorId`, `featureEntries` o `schemaVersion`. Due sono
+ * di una variante rimossa dal fork: la migrazione li coagisce a dnd2024,
+ * conserva ogni nome salvato e attribuisce solo i privilegi che esistono nei
+ * dati 2024; gli altri restano voci `unknown` col nome intatto.
  */
 function loadFixture(name: string): CharacterData {
   return JSON.parse(fs.readFileSync(path.join(FIXTURES, `${name}.json`), 'utf8')) as CharacterData
@@ -31,6 +34,31 @@ const FIXTURE_NAMES = [
   'reale-dnd5e-chierico-3',
   'reale-dnd2024-guerriero-3',
 ] as const
+
+/**
+ * Nomi salvati che nei dati 2024 non hanno un privilegio corrispondente con
+ * quel nome (o la cui sottoclasse legata non è un id 2024): devono restare
+ * `unknown`, in quest'ordine, senza perdere il nome. La fixture 2024 non ne
+ * ha nessuno.
+ */
+const SCONOSCIUTE_ATTESE: Record<typeof FIXTURE_NAMES[number], string[]> = {
+  'reale-dnd5e-barbaro-10': [
+    'extra-language',
+    'Primal Path',
+    'Primal Path feature',
+    'Brutal Critical (1 die)',
+    'Primal Path feature',
+    'Frenzy',
+  ],
+  'reale-dnd5e-chierico-3': [
+    'damage-resistance',
+    'Divine Domain',
+    'Channel Divinity: Turn Undead',
+    'Bonus Proficiency',
+    'Disciple of Life',
+  ],
+  'reale-dnd2024-guerriero-3': [],
+}
 
 /**
  * L'algoritmo con cui `featuresTraits` veniva costruito prima dello schema 2.
@@ -118,15 +146,18 @@ describe('schema 2 della scheda: privilegi strutturati e slug d\'armatura', () =
         expect(computeArmorClass(migrated)).toBe(computeArmorClass(saved))
       })
 
-      test(`${name}: la migrazione aggiunge, non sostituisce`, () => {
+      test(`${name}: la migrazione aggiunge, non sostituisce (variante legata a parte)`, () => {
         const saved = loadFixture(name)
         const migrated = JSON.parse(JSON.stringify(saved)) as CharacterData
         migrateCharacter(migrated)
 
-        // Nessun campo del formato vecchio è sparito o è cambiato.
+        // Nessun campo del formato vecchio è sparito o è cambiato, tranne
+        // `variant`: una variante rimossa dal fork è coagita a dnd2024.
         for (const [key, value] of Object.entries(saved)) {
+          if (key === 'variant') continue
           expect((migrated as unknown as Record<string, unknown>)[key], `campo ${key}`).toEqual(value)
         }
+        expect(migrated.variant).toBe('dnd2024')
         // E i campi nuovi ci sono.
         expect(migrated.schemaVersion).toBe(CHARACTER_SCHEMA_VERSION)
         expect(Array.isArray(migrated.featureEntries)).toBe(true)
@@ -142,9 +173,18 @@ describe('schema 2 della scheda: privilegi strutturati e slug d\'armatura', () =
       test(`${name}: ogni voce dice id, provenienza e livello`, () => {
         const c = loadFixture(name)
         migrateCharacter(c)
+        expect(c.variant).toBe('dnd2024')
+        // Solo i nomi senza corrispondente nei dati 2024 restano `unknown`:
+        // per la fixture 2024 nessuno, per le legate esattamente quelli
+        // elencati, col nome salvato intatto.
         const sconosciute = c.featureEntries!.filter(e => e.source === 'unknown')
-        expect(sconosciute.map(e => e.name), 'privilegi non riconducibili ai dati').toEqual([])
-        for (const e of c.featureEntries!) {
+        expect(sconosciute.map(e => e.name), 'privilegi non riconducibili ai dati 2024')
+          .toEqual(SCONOSCIUTE_ATTESE[name])
+        for (const e of sconosciute) {
+          expect(e.sourceId, `${e.name}: una voce unknown non inventa una sorgente`).toBe('')
+          expect(e.level, e.name).toBe(0)
+        }
+        for (const e of c.featureEntries!.filter(e => e.source !== 'unknown')) {
           expect(e.id, `${e.name}: id vuoto`).not.toBe('')
           expect(e.sourceId, `${e.name}: sorgente senza id`).not.toBe('')
           expect(e.count).toBeGreaterThanOrEqual(1)
@@ -153,40 +193,58 @@ describe('schema 2 della scheda: privilegi strutturati e slug d\'armatura', () =
       })
     }
 
-    test('il barbaro di 10° non ha più righe ripetute: i doppioni si distinguono per livello', () => {
+    test('il barbaro legato di 10°: i doppioni 2024 si distinguono per livello, gli altri restano', () => {
       const c = loadFixture('reale-dnd5e-barbaro-10')
       // Nel formato vecchio la stessa riga compariva due volte.
       expect(c.featuresTraits.filter(f => f === 'Ability Score Improvement')).toHaveLength(2)
       expect(c.featuresTraits.filter(f => f === 'Primal Path feature')).toHaveLength(2)
 
       migrateCharacter(c)
+      expect(c.variant).toBe('dnd2024')
+      // «Ability Score Improvement» esiste anche nel 2024, agli stessi
+      // livelli: le due occorrenze si distinguono.
       const asi = c.featureEntries!.filter(e => e.name === 'Ability Score Improvement')
       expect(asi.map(e => e.level)).toEqual([4, 8])
+      expect(asi.every(e => e.source === 'class' && e.sourceId === 'barbarian')).toBe(true)
+      // «Primal Path feature» nei dati 2024 non esiste con quel nome: le due
+      // occorrenze restano conservate come `unknown`, senza livello inventato.
       const archetipo = c.featureEntries!.filter(e => e.name === 'Primal Path feature')
-      expect(archetipo.map(e => e.level)).toEqual([6, 10])
+      expect(archetipo).toHaveLength(2)
+      expect(archetipo.every(e => e.source === 'unknown' && e.level === 0)).toBe(true)
+      expect(featureNames(c.featureEntries!)).toEqual(c.featuresTraits)
 
-      // Nessuna coppia di voci resta indistinguibile.
-      const chiavi = c.featureEntries!.map(e => `${e.source}|${e.sourceId}|${e.id}|${e.level}`)
+      // Fra le voci attribuite nessuna coppia resta indistinguibile.
+      const chiavi = c.featureEntries!
+        .filter(e => e.source !== 'unknown')
+        .map(e => `${e.source}|${e.sourceId}|${e.id}|${e.level}`)
       expect(new Set(chiavi).size).toBe(chiavi.length)
     })
 
-    test('id e nomi non sono più mescolati: il tratto razziale si riconosce dalla provenienza', () => {
+    test('id e nomi non sono più mescolati: il tratto di specie si riconosce dalla provenienza', () => {
       const c = loadFixture('reale-dnd5e-chierico-3')
       migrateCharacter(c)
+      expect(c.variant).toBe('dnd2024')
       const entries = c.featureEntries!
       const draconica = entries.find(e => e.name === 'draconic-ancestry')!
       expect(draconica.source).toBe('race')
       expect(draconica.sourceId).toBe('dragonborn')
       expect(draconica.level).toBe(0)
 
-      const dominio = entries.find(e => e.name === 'Divine Domain')!
-      expect(dominio.source).toBe('class')
-      expect(dominio.sourceId).toBe('cleric')
-      expect(dominio.id).not.toBe(dominio.name)
+      // I privilegi di classe che esistono anche nel 2024 si attribuiscono
+      // alla classe, con id distinto dal nome.
+      const incantesimi = entries.find(e => e.name === 'Spellcasting')!
+      expect(incantesimi.source).toBe('class')
+      expect(incantesimi.sourceId).toBe('cleric')
+      expect(incantesimi.id).not.toBe(incantesimi.name)
 
-      const discepolo = entries.find(e => e.name === 'Disciple of Life')!
-      expect(discepolo.source).toBe('subclass')
-      expect(discepolo.sourceId).toBe('life')
+      // «Divine Domain» e la sottoclasse legata 'life' non sono id/nomi dei
+      // dati 2024: quelle voci restano `unknown`, col nome intatto, invece di
+      // essere attribuite a una sorgente inventata.
+      for (const nome of ['Divine Domain', 'Disciple of Life']) {
+        const voce = entries.find(e => e.name === nome)!
+        expect(voce.source, nome).toBe('unknown')
+        expect(voce.sourceId, nome).toBe('')
+      }
     })
 
     test('lo slug d\'armatura si aggancia senza normalizzare due grafie', () => {
@@ -243,7 +301,8 @@ describe('schema 2 della scheda: privilegi strutturati e slug d\'armatura', () =
     test('un link vecchio si decodifica ancora intero', () => {
       const decoded = decodeCharacterFromUrl(LINK_VECCHIO)
       const atteso = loadFixture('reale-dnd5e-chierico-3')
-      expect(decoded.variant).toBe('dnd5e')
+      // Il decodificatore legge il link com'è; la coercizione a dnd2024
+      // avviene alla migrazione (test qui sotto), non perdendo dati in lettura.
       expect(decoded.name).toBe(atteso.name)
       expect(decoded.race).toBe('dragonborn')
       expect(decoded.className).toBe('cleric')
@@ -264,6 +323,7 @@ describe('schema 2 della scheda: privilegi strutturati e slug d\'armatura', () =
       const ricostruito = { ...atteso, ...decoded } as CharacterData
       const caPrima = computeArmorClass(atteso)
       migrateCharacter(ricostruito)
+      expect(ricostruito.variant).toBe('dnd2024')
       expect(computeArmorClass(ricostruito)).toBe(caPrima)
       expect(ricostruito.armorId).toBe('half-plate')
       expect(featureNames(ricostruito.featureEntries!)).toEqual(atteso.featuresTraits)
@@ -380,14 +440,26 @@ describe('schema 2 della scheda: privilegi strutturati e slug d\'armatura', () =
   // 5. Le due strade verso le voci strutturate concordano
   // ───────────────────────────────────────────────────────────────────────
 
-  test('ricostruire dai nomi salvati dà lo stesso risultato di calcolare dai dati', () => {
-    for (const name of FIXTURE_NAMES) {
+  test('ricostruire dai nomi salvati dà lo stesso risultato di calcolare dai dati (scheda 2024)', () => {
+    const c = loadFixture('reale-dnd2024-guerriero-3')
+    const dalCalcolo = computeFeatureEntries(c)
+    const daiNomi = deriveFeatureEntries(c)
+    expect(featureNames(dalCalcolo)).toEqual(featureNames(daiNomi))
+    const chiave = (e: FeatureEntry) => `${e.id}|${e.source}|${e.sourceId}|${e.level}|${e.count}`
+    expect(dalCalcolo.map(chiave)).toEqual(daiNomi.map(chiave))
+  })
+
+  test('per una scheda legata, ricostruire dai nomi conserva la scheda; calcolare dà i dati 2024', () => {
+    // Le due strade divergono di proposito: la migrazione non riscrive i nomi
+    // salvati, mentre il ricalcolo dai dati produce i privilegi 2024 della
+    // classe/specie. Confondere le due cose cancellerebbe nomi dalla scheda.
+    for (const name of ['reale-dnd5e-barbaro-10', 'reale-dnd5e-chierico-3'] as const) {
       const c = loadFixture(name)
-      const dalCalcolo = computeFeatureEntries(c)
       const daiNomi = deriveFeatureEntries(c)
-      expect(featureNames(dalCalcolo), name).toEqual(featureNames(daiNomi))
-      const chiave = (e: FeatureEntry) => `${e.id}|${e.source}|${e.sourceId}|${e.level}|${e.count}`
-      expect(dalCalcolo.map(chiave), name).toEqual(daiNomi.map(chiave))
+      expect(featureNames(daiNomi), name).toEqual(c.featuresTraits)
+      const dalCalcolo = computeFeatureEntries({ ...c, variant: 'dnd2024' })
+      expect(featureNames(dalCalcolo), name).not.toEqual(c.featuresTraits)
+      expect(dalCalcolo.every(e => e.source !== 'unknown'), name).toBe(true)
     }
   })
 })

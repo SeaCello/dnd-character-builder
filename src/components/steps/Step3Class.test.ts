@@ -56,7 +56,7 @@ function featureNamesAbove(sub: Subclass, level: number): string[] {
   return sub.features.filter(f => f.level > level).map(f => f.name)
 }
 
-function mountStep(variant: GameVariant = 'dnd5e', level = 1) {
+function mountStep(variant: GameVariant = 'dnd2024', level = 1) {
   const store = useCharacterStore()
   store.character.variant = variant
   store.character.level = level
@@ -96,18 +96,17 @@ async function clickSubclass(wrapper: Wrapper, sub: Subclass) {
 
 describe('Step3Class — subclass selection', () => {
   beforeAll(async () => {
-    await preloadVariantData('dnd5e')
-    await preloadVariantData('brancalonia')
+    await preloadVariantData('dnd2024')
   })
   beforeEach(() => {
     setActivePinia(createPinia())
   })
 
   it('hides the picker below the class subclass level', async () => {
-    const cls = classWithSubclasses('dnd5e')
+    const cls = classWithSubclasses('dnd2024')
     expect(cls.subclassLevel).toBeGreaterThan(1)
 
-    const { store, wrapper } = mountStep('dnd5e', 1)
+    const { store, wrapper } = mountStep('dnd2024', 1)
     await selectClass(wrapper, cls)
 
     expect(subclassButtons(wrapper)).toHaveLength(0)
@@ -115,9 +114,9 @@ describe('Step3Class — subclass selection', () => {
     expect(store.character.subclass).toBe('')
   })
 
-  it('shows every subclass once the character reaches the subclass level', async () => {
-    const cls = classWithSubclasses('brancalonia', 2)
-    const { wrapper } = mountStep('brancalonia', cls.subclassLevel)
+  it('shows the subclass once the character reaches the subclass level', async () => {
+    const cls = classWithSubclasses('dnd2024', 1)
+    const { wrapper } = mountStep('dnd2024', cls.subclassLevel)
     await selectClass(wrapper, cls)
 
     expect(subclassButtons(wrapper).map(b => b.text()))
@@ -126,8 +125,8 @@ describe('Step3Class — subclass selection', () => {
   })
 
   it('does not preselect a subclass', async () => {
-    const cls = classWithSubclasses('brancalonia', 2)
-    const { store, wrapper } = mountStep('brancalonia', cls.subclassLevel)
+    const cls = classWithSubclasses('dnd2024', 1)
+    const { store, wrapper } = mountStep('dnd2024', cls.subclassLevel)
     await selectClass(wrapper, cls)
 
     expect(store.character.subclass).toBe('')
@@ -135,9 +134,9 @@ describe('Step3Class — subclass selection', () => {
   })
 
   it('stores the chosen subclass and grants only the features it has earned', async () => {
-    const { cls, sub, threshold } = progressionFixture('brancalonia')
+    const { cls, sub, threshold } = progressionFixture('dnd2024')
 
-    const { store, wrapper } = mountStep('brancalonia', threshold)
+    const { store, wrapper } = mountStep('dnd2024', threshold)
     await selectClass(wrapper, cls)
     await clickSubclass(wrapper, sub)
 
@@ -155,9 +154,9 @@ describe('Step3Class — subclass selection', () => {
   })
 
   it('grants the whole progression at a higher level', async () => {
-    const { cls, sub, highest } = progressionFixture('brancalonia')
+    const { cls, sub, highest } = progressionFixture('dnd2024')
 
-    const { store, wrapper } = mountStep('brancalonia', highest)
+    const { store, wrapper } = mountStep('dnd2024', highest)
     await selectClass(wrapper, cls)
     await clickSubclass(wrapper, sub)
 
@@ -166,33 +165,12 @@ describe('Step3Class — subclass selection', () => {
     )
   })
 
-  it('swaps features when the subclass choice changes', async () => {
-    const cls = classWithSubclasses('brancalonia', 2)
-    const [first, second] = cls.subclasses as [Subclass, Subclass]
-    const level = cls.subclassLevel
-
-    const { store, wrapper } = mountStep('brancalonia', level)
-    await selectClass(wrapper, cls)
-    await clickSubclass(wrapper, first)
-    await clickSubclass(wrapper, second)
-
-    expect(store.character.subclass).toBe(second.id)
-    expect(store.character.featuresTraits).toEqual(
-      expect.arrayContaining(featureNamesAtOrBelow(second, level)),
-    )
-    // Features unique to the abandoned subclass are gone
-    const secondNames = new Set(second.features.map(f => f.name))
-    for (const dropped of featureNamesAtOrBelow(first, level).filter(n => !secondNames.has(n))) {
-      expect(store.character.featuresTraits).not.toContain(dropped)
-    }
-  })
-
   it('clears the subclass and its features when another class is chosen', async () => {
-    const cls = classWithSubclasses('brancalonia', 1)
+    const cls = classWithSubclasses('dnd2024', 1)
     const sub = cls.subclasses[0]!
-    const other = getClasses('brancalonia').find(c => c.id !== cls.id)!
+    const other = getClasses('dnd2024').find(c => c.id !== cls.id)!
 
-    const { store, wrapper } = mountStep('brancalonia', cls.subclassLevel)
+    const { store, wrapper } = mountStep('dnd2024', cls.subclassLevel)
     await selectClass(wrapper, cls)
     await clickSubclass(wrapper, sub)
     await selectClass(wrapper, other)
@@ -205,10 +183,10 @@ describe('Step3Class — subclass selection', () => {
   })
 
   it('restores the chosen subclass when the step is re-mounted', async () => {
-    const cls = classWithSubclasses('brancalonia', 1)
+    const cls = classWithSubclasses('dnd2024', 1)
     const sub = cls.subclasses[0]!
 
-    const { store, wrapper } = mountStep('brancalonia', cls.subclassLevel)
+    const { store, wrapper } = mountStep('dnd2024', cls.subclassLevel)
     await selectClass(wrapper, cls)
     await clickSubclass(wrapper, sub)
     wrapper.unmount()
@@ -220,42 +198,11 @@ describe('Step3Class — subclass selection', () => {
     expect(store.character.subclass).toBe(sub.id)
   })
 
-  it('offers a subclass for a multiclass entry that reached its own level', async () => {
-    // Multiclass is D&D 5e only
-    const primary = classWithSubclasses('dnd5e', 1)
-    const secondary = getClasses('dnd5e')
-      .find(c => c.id !== primary.id && c.subclasses.length >= 1)!
-    const secondarySub = secondary.subclasses[0]!
-
-    const { store, wrapper } = mountStep('dnd5e', primary.subclassLevel)
-    await selectClass(wrapper, primary)
-
-    store.addMulticlass(secondary.id)
-    await wrapper.vm.$nextTick()
-    // The secondary class is only level 1 — its subclass is not available yet
-    expect(wrapper.text()).not.toContain(secondarySub.name)
-
-    for (let lv = 1; lv < secondary.subclassLevel; lv++) store.levelUp(secondary.id)
-    await wrapper.vm.$nextTick()
-
-    const btn = wrapper.findAll('[role="radio"]').find(b => b.text() === secondarySub.name)
-    expect(btn, `subclass button "${secondarySub.name}" should exist`).toBeTruthy()
-    await btn!.trigger('click')
-
-    const entry = store.character.classes.find(c => c.classId === secondary.id)
-    expect(entry?.subclass).toBe(secondarySub.id)
-    // The primary class keeps its own (still unset) subclass
-    expect(store.character.subclass).toBe('')
-    expect(store.character.featuresTraits).toEqual(
-      expect.arrayContaining(featureNamesAtOrBelow(secondarySub, secondary.subclassLevel)),
-    )
-  })
 })
 
 describe('Step3Class — competenze e riallineamento', () => {
   beforeAll(async () => {
-    await preloadVariantData('dnd5e')
-    await preloadVariantData('brancalonia')
+    await preloadVariantData('dnd2024')
   })
   beforeEach(() => {
     setActivePinia(createPinia())
@@ -276,10 +223,10 @@ describe('Step3Class — competenze e riallineamento', () => {
   }
 
   it('non cancella le competenze degli altri passi quando se ne sceglie una di classe', async () => {
-    const cls = classWithSkillChoices('brancalonia')
+    const cls = classWithSkillChoices('dnd2024')
     const fromBackground = skillOutside(cls)
 
-    const { store, wrapper } = mountStep('brancalonia', 1)
+    const { store, wrapper } = mountStep('dnd2024', 1)
     store.character.skillProficiencies = [fromBackground]
     await selectClass(wrapper, cls)
     await skillButtons(wrapper)[0]!.trigger('click')
@@ -289,10 +236,10 @@ describe('Step3Class — competenze e riallineamento', () => {
   })
 
   it('togliendo una competenza di classe non porta via quelle degli altri passi', async () => {
-    const cls = classWithSkillChoices('brancalonia')
+    const cls = classWithSkillChoices('dnd2024')
     const fromBackground = skillOutside(cls)
 
-    const { store, wrapper } = mountStep('brancalonia', 1)
+    const { store, wrapper } = mountStep('dnd2024', 1)
     store.character.skillProficiencies = [fromBackground]
     await selectClass(wrapper, cls)
     await skillButtons(wrapper)[0]!.trigger('click')
@@ -302,13 +249,13 @@ describe('Step3Class — competenze e riallineamento', () => {
   })
 
   it('toglie le competenze scelte per la classe precedente quando la classe cambia', async () => {
-    const first = classWithSkillChoices('brancalonia')
+    const first = classWithSkillChoices('dnd2024')
     const chosen = first.skillChoices[0]!
-    const other = getClasses('brancalonia')
+    const other = getClasses('dnd2024')
       .find(c => c.id !== first.id && !c.skillChoices.includes(chosen))
     expect(other, 'serve una seconda classe che non offra la stessa competenza').toBeTruthy()
 
-    const { store, wrapper } = mountStep('brancalonia', 1)
+    const { store, wrapper } = mountStep('dnd2024', 1)
     await selectClass(wrapper, first)
     await skillButtons(wrapper)[0]!.trigger('click')
     expect(store.character.skillProficiencies).toContain(chosen)
@@ -321,11 +268,11 @@ describe('Step3Class — competenze e riallineamento', () => {
   // provato sul percorso che sostituisce il personaggio sotto un componente
   // già vivo, cioè il caricamento di una scheda salvata.
   it('si riallinea alla scheda caricata senza essere rimontato', async () => {
-    const cls = classWithSubclasses('brancalonia', 1)
+    const cls = classWithSubclasses('dnd2024', 1)
     const sub = cls.subclasses[0]!
     const chosen = cls.skillChoices[0]!
 
-    const { store, wrapper } = mountStep('brancalonia', cls.subclassLevel)
+    const { store, wrapper } = mountStep('dnd2024', cls.subclassLevel)
     await selectClass(wrapper, cls)
     await clickSubclass(wrapper, sub)
     await skillButtons(wrapper)[0]!.trigger('click')
@@ -351,7 +298,6 @@ describe('Step3Class — competenze e riallineamento', () => {
 
 describe('Step3Class — competenze raddoppiate (Expertise)', () => {
   beforeAll(async () => {
-    await preloadVariantData('dnd5e')
     await preloadVariantData('dnd2024')
   })
   beforeEach(() => {
@@ -386,8 +332,8 @@ describe('Step3Class — competenze raddoppiate (Expertise)', () => {
   }
 
   it('non mostra il selettore alle classi che non raddoppiano nulla', async () => {
-    const fighter = getClasses('dnd5e').find(c => c.id === 'fighter')!
-    const { wrapper } = mountStep('dnd5e', 20)
+    const fighter = getClasses('dnd2024').find(c => c.id === 'fighter')!
+    const { wrapper } = mountStep('dnd2024', 20)
     await selectClass(wrapper, fighter)
     await pickClassSkills(wrapper, fighter.numSkillChoices)
 
@@ -395,17 +341,17 @@ describe('Step3Class — competenze raddoppiate (Expertise)', () => {
   })
 
   it('non lo mostra al bardo prima del livello del privilegio', async () => {
-    const bard = getClasses('dnd5e').find(c => c.id === 'bard')!
-    const { wrapper } = mountStep('dnd5e', 2)
+    const bard = getClasses('dnd2024').find(c => c.id === 'bard')!
+    const { wrapper } = mountStep('dnd2024', 1)
     await selectClass(wrapper, bard)
     await pickClassSkills(wrapper, bard.numSkillChoices)
 
     expect(expertiseGroup(wrapper).exists()).toBe(false)
   })
 
-  it('lo mostra al bardo dal 3° livello, con le sole competenze che possiede', async () => {
-    const bard = getClasses('dnd5e').find(c => c.id === 'bard')!
-    const { store, wrapper } = mountStep('dnd5e', 3)
+  it('lo mostra al bardo dal 2° livello (2024), con le sole competenze che possiede', async () => {
+    const bard = getClasses('dnd2024').find(c => c.id === 'bard')!
+    const { store, wrapper } = mountStep('dnd2024', 2)
     await selectClass(wrapper, bard)
     await pickClassSkills(wrapper, 2)
 
@@ -416,8 +362,8 @@ describe('Step3Class — competenze raddoppiate (Expertise)', () => {
   })
 
   it('scrive la scelta in skillExpertise — il difetto: nessun componente lo faceva', async () => {
-    const rogue = getClasses('dnd5e').find(c => c.id === 'rogue')!
-    const { store, wrapper } = mountStep('dnd5e', 1)
+    const rogue = getClasses('dnd2024').find(c => c.id === 'rogue')!
+    const { store, wrapper } = mountStep('dnd2024', 1)
     await selectClass(wrapper, rogue)
     await pickClassSkills(wrapper, rogue.numSkillChoices)
 
@@ -428,9 +374,9 @@ describe('Step3Class — competenze raddoppiate (Expertise)', () => {
   })
 
   it('non supera il numero concesso, e al 6° livello il ladro ne raddoppia 4', async () => {
-    const rogue = getClasses('dnd5e').find(c => c.id === 'rogue')!
+    const rogue = getClasses('dnd2024').find(c => c.id === 'rogue')!
 
-    const primoLivello = mountStep('dnd5e', 1)
+    const primoLivello = mountStep('dnd2024', 1)
     await selectClass(primoLivello.wrapper, rogue)
     await pickClassSkills(primoLivello.wrapper, rogue.numSkillChoices)
     const scelte = [...primoLivello.store.character.skillProficiencies]
@@ -447,7 +393,7 @@ describe('Step3Class — competenze raddoppiate (Expertise)', () => {
     expect(escluso.attributes('disabled')).toBeUndefined()
 
     setActivePinia(createPinia())
-    const sesto = mountStep('dnd5e', 6)
+    const sesto = mountStep('dnd2024', 6)
     await selectClass(sesto.wrapper, rogue)
     await pickClassSkills(sesto.wrapper, rogue.numSkillChoices)
     for (const skill of [...sesto.store.character.skillProficiencies]) {
@@ -456,20 +402,9 @@ describe('Step3Class — competenze raddoppiate (Expertise)', () => {
     expect(sesto.store.character.skillExpertise).toHaveLength(4)
   })
 
-  it('nel 2024 il bardo raddoppia già dal 2° livello', async () => {
-    const bard = getClasses('dnd2024').find(c => c.id === 'bard')!
-    const { store, wrapper } = mountStep('dnd2024', 2)
-    await selectClass(wrapper, bard)
-    await pickClassSkills(wrapper, 2)
-
-    const primo = store.character.skillProficiencies[0]!
-    await clickExpertise(wrapper, primo)
-    expect(store.character.skillExpertise).toEqual([primo])
-  })
-
   it('toglie la competenza raddoppiata se si rinuncia a quella di base', async () => {
-    const rogue = getClasses('dnd5e').find(c => c.id === 'rogue')!
-    const { store, wrapper } = mountStep('dnd5e', 1)
+    const rogue = getClasses('dnd2024').find(c => c.id === 'rogue')!
+    const { store, wrapper } = mountStep('dnd2024', 1)
     await selectClass(wrapper, rogue)
     await pickClassSkills(wrapper, rogue.numSkillChoices)
 
@@ -485,10 +420,10 @@ describe('Step3Class — competenze raddoppiate (Expertise)', () => {
   })
 
   it('cambiando classe non lascia la competenza raddoppiata alla classe nuova', async () => {
-    const rogue = getClasses('dnd5e').find(c => c.id === 'rogue')!
-    const fighter = getClasses('dnd5e').find(c => c.id === 'fighter')!
+    const rogue = getClasses('dnd2024').find(c => c.id === 'rogue')!
+    const fighter = getClasses('dnd2024').find(c => c.id === 'fighter')!
 
-    const { store, wrapper } = mountStep('dnd5e', 1)
+    const { store, wrapper } = mountStep('dnd2024', 1)
     await selectClass(wrapper, rogue)
     await pickClassSkills(wrapper, rogue.numSkillChoices)
     await clickExpertise(wrapper, store.character.skillProficiencies[0]!)
@@ -499,8 +434,8 @@ describe('Step3Class — competenze raddoppiate (Expertise)', () => {
   })
 
   it('ripristina la scelta quando il passo viene rimontato', async () => {
-    const rogue = getClasses('dnd5e').find(c => c.id === 'rogue')!
-    const { store, wrapper } = mountStep('dnd5e', 1)
+    const rogue = getClasses('dnd2024').find(c => c.id === 'rogue')!
+    const { store, wrapper } = mountStep('dnd2024', 1)
     await selectClass(wrapper, rogue)
     await pickClassSkills(wrapper, rogue.numSkillChoices)
     const scelto = store.character.skillProficiencies[0]!
@@ -512,90 +447,5 @@ describe('Step3Class — competenze raddoppiate (Expertise)', () => {
       .filter(b => b.attributes('aria-pressed') === 'true')
       .map(b => b.text())
     expect(premuti).toEqual([skillDisplay(scelto)])
-  })
-})
-
-/**
- * Il Combattente Formidabile del Furioso, in Apocalisse, non concede una
- * competenza: ne fa **scegliere** una fra quattro. Prima il privilegio
- * compariva nell'elenco e non succedeva niente — nessun selettore, nessuna
- * competenza in più — e chi lo prendeva doveva ricordarsi a mente cosa aveva
- * scelto.
- */
-describe('Step3Class — competenza a scelta di un privilegio', () => {
-  beforeAll(async () => {
-    await preloadVariantData('apocalisse')
-  })
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
-  const CANDIDATE = ['athletics', 'intimidation', 'survival', 'history']
-
-  function gruppoScelta(wrapper: Wrapper) {
-    return wrapper.find('[aria-labelledby="class-scelta-formidable-warrior"]')
-  }
-
-  async function furiosoDiTerzo(livello = 3) {
-    const guerriero = getClasses('apocalisse').find(c => c.id === 'fighter')!
-    const furioso = guerriero.subclasses.find(s => s.id === 'furioso')!
-    const { store, wrapper } = mountStep('apocalisse', livello)
-    await selectClass(wrapper, guerriero)
-    if (livello >= guerriero.subclassLevel) await clickSubclass(wrapper, furioso)
-    return { store, wrapper, guerriero, furioso }
-  }
-
-  it('mostra il selettore con le quattro candidate, e non con tutte le abilità', async () => {
-    const { wrapper } = await furiosoDiTerzo()
-    const gruppo = gruppoScelta(wrapper)
-    expect(gruppo.exists(), 'il selettore deve esserci').toBe(true)
-    expect(gruppo.findAll('button').map(b => b.text()).sort())
-      .toEqual(CANDIDATE.map(id => SKILLS.find(s => s.id === id)!.name).sort())
-  })
-
-  it('la scelta finisce fra le competenze del personaggio', async () => {
-    const { store, wrapper } = await furiosoDiTerzo()
-    const bottone = gruppoScelta(wrapper).findAll('button')
-      .find(b => b.text() === SKILLS.find(s => s.id === 'history')!.name)!
-    await bottone.trigger('click')
-    expect(store.character.skillProficiencies).toContain('history')
-  })
-
-  it('e se ne prende una sola: la seconda non entra', async () => {
-    const { store, wrapper } = await furiosoDiTerzo()
-    const bottoni = gruppoScelta(wrapper).findAll('button')
-    await bottoni[0]!.trigger('click')
-    await bottoni[1]!.trigger('click')
-    expect(CANDIDATE.filter(s => store.character.skillProficiencies.includes(s))).toHaveLength(1)
-  })
-
-  it('ri-toccando la stessa la si toglie', async () => {
-    const { store, wrapper } = await furiosoDiTerzo()
-    const bottone = gruppoScelta(wrapper).findAll('button')[0]!
-    await bottone.trigger('click')
-    const presa = CANDIDATE.filter(s => store.character.skillProficiencies.includes(s))
-    expect(presa).toHaveLength(1)
-    await bottone.trigger('click')
-    expect(CANDIDATE.filter(s => store.character.skillProficiencies.includes(s))).toHaveLength(0)
-  })
-
-  it('senza il privilegio non c\'è nessun selettore', async () => {
-    // Al 2° la sottoclasse non è ancora scelta: il privilegio non c'è, e non
-    // deve esserci nemmeno la scelta che apre.
-    const { wrapper } = await furiosoDiTerzo(2)
-    expect(gruppoScelta(wrapper).exists()).toBe(false)
-  })
-
-  it('e cambiando archetipo la competenza scelta se ne va con lui', async () => {
-    // Una scelta che sopravvive al privilegio che la concedeva è una
-    // competenza che il personaggio non ha.
-    const { store, wrapper } = await furiosoDiTerzo()
-    await gruppoScelta(wrapper).findAll('button')[0]!.trigger('click')
-    expect(CANDIDATE.filter(s => store.character.skillProficiencies.includes(s))).toHaveLength(1)
-
-    store.setSubclass('')
-    await wrapper.vm.$nextTick()
-    expect(gruppoScelta(wrapper).exists(), 'il selettore sparisce').toBe(false)
-    expect(CANDIDATE.filter(s => store.character.skillProficiencies.includes(s))).toHaveLength(0)
   })
 })

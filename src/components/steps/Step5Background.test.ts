@@ -13,62 +13,51 @@ const i18n = createI18n({
 
 describe('passo Background', () => {
   beforeAll(async () => {
-    await preloadVariantData('apocalisse')
-    await preloadVariantData('dnd5e')
+    await preloadVariantData('dnd2024')
   })
   beforeEach(() => setActivePinia(createPinia()))
 
-  function mountFor(variant: 'apocalisse' | 'dnd5e') {
+  function mountFor() {
     const store = useCharacterStore()
-    store.character.variant = variant
+    store.character.variant = 'dnd2024'
     return { store, wrapper: mount(Step5Background, { global: { plugins: [i18n] } }) }
   }
 
-  it('mostra un selettore per ogni abilità a scelta dell\'Origine', async () => {
-    const { wrapper } = mountFor('apocalisse')
+  // 2024: o background concede duas perícias fixas (sem escolha tipo a
+  // Origine de Apocalisse, removida) — selecionar já as registra.
+  it('mostra os backgrounds do SRD e concede as perícias fixas ao selecionar', async () => {
+    const { store, wrapper } = mountFor()
     await wrapper.vm.$nextTick()
     const cards = wrapper.findAll('[role="radiogroup"] button')
-    expect(cards.length).toBe(getBackgrounds('apocalisse').length)
+    expect(cards.length).toBe(getBackgrounds('dnd2024').length)
 
-    // Figlio del Vecchio Mondo: due fra sei abilità, più una qualsiasi
     await cards[0]!.trigger('click')
-    const bg = getBackgrounds('apocalisse')[0]!
-    const slots = (bg.skillChoices ?? []).reduce((n, c) => n + c.count, 0)
-    expect(slots).toBeGreaterThan(0)
-    expect(wrapper.findAll('select')).toHaveLength(slots)
+    const bg = getBackgrounds('dnd2024')[0]!
+    expect(store.character.background).toBe(bg.id)
+    expect([...store.character.skillProficiencies].sort())
+      .toEqual([...bg.skillProficiencies].sort())
   })
 
-  it('registra le abilità scelte e non le ripropone altrove', async () => {
-    const { store, wrapper } = mountFor('apocalisse')
+  it('trocar de background troca as perícias, sem acumular', async () => {
+    const { store, wrapper } = mountFor()
     await wrapper.vm.$nextTick()
-    await wrapper.findAll('[role="radiogroup"] button')[0]!.trigger('click')
+    const cards = wrapper.findAll('[role="radiogroup"] button')
+    await cards[0]!.trigger('click')
+    await cards[1]!.trigger('click')
 
-    const bg = getBackgrounds('apocalisse')[0]!
-    const first = bg.skillChoices![0]!.from[0]!
-    await wrapper.findAll('select')[0]!.setValue(first)
-    expect(store.character.skillProficiencies).toContain(first)
-
-    const others = wrapper.findAll('select').slice(1)
-    for (const s of others) {
-      expect(s.findAll('option').map(o => o.element.value)).not.toContain(first)
-    }
-  })
-
-  it('non concede alcuna abilità finché il giocatore non sceglie', async () => {
-    const { store, wrapper } = mountFor('apocalisse')
-    await wrapper.vm.$nextTick()
-    await wrapper.findAll('[role="radiogroup"] button')[0]!.trigger('click')
-    expect(store.character.skillProficiencies).toEqual([])
+    const bg = getBackgrounds('dnd2024')[1]!
+    expect([...store.character.skillProficiencies].sort())
+      .toEqual([...bg.skillProficiencies].sort())
   })
 })
 
 describe('passo Background — competenze e riallineamento', () => {
   beforeAll(async () => {
-    await preloadVariantData('dnd5e')
+    await preloadVariantData('dnd2024')
   })
   beforeEach(() => setActivePinia(createPinia()))
 
-  function mountFor(variant: 'dnd5e') {
+  function mountFor(variant: 'dnd2024') {
     const store = useCharacterStore()
     store.character.variant = variant
     return { store, wrapper: mount(Step5Background, { global: { plugins: [i18n] } }) }
@@ -81,8 +70,8 @@ describe('passo Background — competenze e riallineamento', () => {
   const sorted = (xs: readonly string[]) => [...xs].sort()
 
   it('non accumula le competenze di ogni background provato', async () => {
-    const bgs = getBackgrounds('dnd5e')
-    const { store, wrapper } = mountFor('dnd5e')
+    const bgs = getBackgrounds('dnd2024')
+    const { store, wrapper } = mountFor('dnd2024')
     // Una competenza arrivata dalla classe: non è del background e deve restare
     store.character.skillProficiencies = ['acrobatics']
     await wrapper.vm.$nextTick()
@@ -98,8 +87,8 @@ describe('passo Background — competenze e riallineamento', () => {
   // `<KeepAlive>` in BuilderView non rimonta il passo: il difetto si vede
   // caricando una scheda salvata sotto un componente già vivo.
   it('si riallinea alla scheda caricata senza essere rimontato', async () => {
-    const bgs = getBackgrounds('dnd5e')
-    const { store, wrapper } = mountFor('dnd5e')
+    const bgs = getBackgrounds('dnd2024')
+    const { store, wrapper } = mountFor('dnd2024')
     await wrapper.vm.$nextTick()
 
     await cards(wrapper)[3]!.trigger('click')
@@ -117,9 +106,10 @@ describe('passo Background — competenze e riallineamento', () => {
     expect(wrapper.text()).not.toContain(bgs[0]!.feature.name)
 
     // E il background ripristinato è davvero "suo": cambiandolo se ne va
-    await cards(wrapper)[4]!.trigger('click')
+    // (o SRD 5.2.1 tem só 4 backgrounds: índices 0..3)
+    await cards(wrapper)[1]!.trigger('click')
     expect(sorted(store.character.skillProficiencies))
-      .toEqual(sorted(bgs[4]!.skillProficiencies))
+      .toEqual(sorted(bgs[1]!.skillProficiencies))
   })
 })
 
@@ -130,11 +120,10 @@ describe('passo Background — competenze e riallineamento', () => {
 describe('passo Background — bonus e talento d\'origine del 2024', () => {
   beforeAll(async () => {
     await preloadVariantData('dnd2024')
-    await preloadVariantData('dnd5e')
   })
   beforeEach(() => setActivePinia(createPinia()))
 
-  function mountFor(variant: 'dnd2024' | 'dnd5e') {
+  function mountFor(variant: 'dnd2024') {
     const store = useCharacterStore()
     store.character.variant = variant
     return { store, wrapper: mount(Step5Background, { global: { plugins: [i18n] } }) }
@@ -151,7 +140,7 @@ describe('passo Background — bonus e talento d\'origine del 2024', () => {
     ]
   }
 
-  it('offre i due selettori solo per il 2024', async () => {
+  it('offre i due selettori di bonus', async () => {
     const { wrapper } = mountFor('dnd2024')
     await wrapper.vm.$nextTick()
     await cards(wrapper)[0]!.trigger('click')
@@ -164,16 +153,6 @@ describe('passo Background — bonus e talento d\'origine del 2024', () => {
     const bg = getBackgrounds('dnd2024')[0]!
     const values = major!.findAll('option').map(o => o.element.value).filter(Boolean)
     expect(values).toEqual([...bg.abilityScoreOptions!])
-  })
-
-  it('nel 2014 il background non dà bonus e i selettori non compaiono', async () => {
-    const { wrapper } = mountFor('dnd5e')
-    await wrapper.vm.$nextTick()
-    await cards(wrapper)[0]!.trigger('click')
-
-    const [major, minor] = abilitySelects(wrapper)
-    expect(major!.exists()).toBe(false)
-    expect(minor!.exists()).toBe(false)
   })
 
   it('applica +2 e +1 alle caratteristiche scelte', async () => {

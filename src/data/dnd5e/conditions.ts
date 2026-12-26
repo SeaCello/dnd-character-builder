@@ -25,6 +25,10 @@ export interface Condition {
    * non inventarlo né prenderlo dall'altra edizione.
    */
   descriptionIt: string | null
+  /** Nome em português (terminologia do SRD 5.1 PT-BR), quando houver. */
+  namePt?: string
+  /** Resumo fiel em português do texto do SRD, quando houver. */
+  descriptionPt?: string
   /**
    * Nota redazionale dell'app — NON fa parte della fonte.
    * Va mostrata visibilmente separata dal testo dell'SRD.

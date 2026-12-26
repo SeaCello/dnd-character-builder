@@ -50,7 +50,7 @@ function masteryLabel(weaponName: string): string {
   if (characterStore.character.variant !== 'dnd2024') return ''
   if (!MASTERY_CLASSES.includes(characterStore.character.className)) return ''
   const m = getWeaponMastery(weaponName)
-  return m ? ` · ${locale.value === 'it' ? m.nameIt : m.name}` : ''
+  return m ? ` · ${locale.value === 'it' ? m.nameIt : locale.value === 'pt' ? (m.namePt ?? m.name) : m.name}` : ''
 }
 
 function toggleWeapon(weaponName: string) {

@@ -837,6 +837,7 @@ export const proficiencyNamesEn: Record<string, string> = {
 
 /** D&D 5e class feature names in Italian */
 export const featureNamesIt: Record<string, string> = {
+  'jack-of-all-trades': 'Factotum',
   // Barbarian
   'Rage': 'Ira',
   'Unarmored Defense': 'Difesa senza armatura',
@@ -1707,17 +1708,8 @@ export const languageNamesIt: Record<string, string> = {
 /** Subclass name translations keyed by subclass ID */
 export const subclassNamesIt: Record<string, string> = {
   // D&D 5e (2014) — chiavi uguali agli id di src/data/dnd5e/classes.ts
-  'berserker': 'Berserker',
   'champion': 'Campione',
-  'devotion': 'Devozione',
-  'draconic': 'Stirpe Draconica',
-  'evocation': 'Scuola di Invocazione',
-  'fiend': 'L\'Immondo',
   'hunter': 'Cacciatore',
-  'land': 'Circolo della Terra',
-  'life': 'Vita',
-  'lore': 'Collegio della Sapienza',
-  'open-hand': 'Via della Mano Aperta',
   'thief': 'Furfante',
   // D&D 2024 — chiavi uguali agli id di src/data/dnd2024/classes.ts, nomi
   // come li riporta src/data/dnd2024/classes-it.ts
@@ -1731,45 +1723,9 @@ export const subclassNamesIt: Record<string, string> = {
   'path-of-the-berserker': 'Cammino del Berserker',
   'warrior-of-the-open-hand': 'Guerriero della Mano Aperta',
   // Brancalonia — Setting Book
-  'benandante': 'Benandante',
-  'brigand': 'Brigante',
-  'friar': 'Frate',
-  'guiscardo': 'Guiscardo',
-  'harlequin': 'Arlecchino',
-  'knight-errant': 'Cavaliere Errante',
-  'mattatore': 'Mattatore',
-  'menagramo': 'Menagramo',
-  'miracolaro': 'Miracolaro',
-  'pagan': 'Pagano',
-  'scaramante': 'Scaramante',
-  'sword-player': 'Spadaccino',
   // Brancalonia — Puppeteer traditions (Macaronicon)
-  'mangiafuoco': 'Mangiafuoco',
-  'geppetto': 'Geppetto',
   // Brancalonia — Macaronicon
-  'mountaineer': 'Montanaro',
-  'guappo': 'Guappo',
-  'exorcist': 'Esorcista',
-  'bravo': 'Bravo',
-  'svanzic-guard': 'Guardia Svanzica',
-  'gallant-knight': 'Cavalier Servente',
-  'rat-catcher': 'Acchiapparatti',
-  'gadgeteer': 'Congegnere',
-  'heresiarch': 'Eresiarca',
-  'talismancer': 'Talismante',
   // Apocalisse
-  'bastion': 'Baluardo',
-  'circle-of-plagues': 'Circolo della Piaga',
-  'college-of-laments': 'Collegio della Rivelazione',
-  'domain-of-heresy': 'Dominio della Rovina',
-  'furioso': 'Furioso',
-  'oath-of-the-end': 'Giuramento della Fine del Mondo',
-  'otherworldly-heritage': 'Discendenza Ultraterrena',
-  'path-of-the-horseman': 'Cammino del Martirio',
-  'school-of-solomon': 'Scuola di Salomone',
-  'warlock-of-lilith': 'Patto di Lilith',
-  'way-of-the-seven-seals': 'Via dei Sette Sigilli',
-  'wormwood-specter': 'Spettro dell\'Assenzio',
 }
 
 // ─── Equipment Names ─────────────────────────────────────────────────────
@@ -2155,8 +2111,1063 @@ export const alignmentNamesEn: Record<string, string> = {
   ce: 'Chaotic Evil',
 }
 
+// ─── Português (pt-BR) ──────────────────────────────────────────────────────
+// Nomes em português brasileiro, na terminologia do SRD 5.1 em PT-BR
+// (classe, espécie, antecedente, talento, magia/truque, espaço de magia,
+// descanso longo). Magias novas de 2024, sem nome oficial em português,
+// foram traduzidas seguindo o mesmo padrão.
+
+export const weaponNamesPt: Record<string, string> = {
+  'Club': 'Clava',
+  'Dagger': 'Adaga',
+  'Greatclub': 'Clava Grande',
+  'Handaxe': 'Machadinha',
+  'Javelin': 'Azagaia',
+  'Light Hammer': 'Martelo Leve',
+  'Mace': 'Maça',
+  'Quarterstaff': 'Bordão',
+  'Sickle': 'Foice',
+  'Spear': 'Lança',
+  'Light Crossbow': 'Besta Leve',
+  'Dart': 'Dardo',
+  'Shortbow': 'Arco Curto',
+  'Sling': 'Funda',
+  'Battleaxe': 'Machado de Batalha',
+  'Flail': 'Mangual',
+  'Glaive': 'Glaive',
+  'Greataxe': 'Machado Grande',
+  'Greatsword': 'Espada Grande',
+  'Halberd': 'Alabarda',
+  'Lance': 'Lança de Montaria',
+  'Longsword': 'Espada Longa',
+  'Maul': 'Malho',
+  'Morningstar': 'Estrela da Manhã',
+  'Pike': 'Pique',
+  'Rapier': 'Rapieira',
+  'Scimitar': 'Cimitarra',
+  'Shortsword': 'Espada Curta',
+  'Trident': 'Tridente',
+  'War Pick': 'Picareta de Guerra',
+  'Warhammer': 'Martelo de Guerra',
+  'Whip': 'Chicote',
+  'Hand Crossbow': 'Besta de Mão',
+  'Heavy Crossbow': 'Besta Pesada',
+  'Longbow': 'Arco Longo',
+  'Net': 'Rede',
+  'Blowgun': 'Zarabatana',
+}
+
+export const armorNamesPt: Record<string, string> = {
+  'Padded': 'Acolchoada',
+  'Leather': 'Couro',
+  'Studded Leather': 'Couro Batido',
+  'Hide': 'Pele',
+  'Chain Shirt': 'Camisão de Malha',
+  'Scale Mail': 'Brunea',
+  'Breastplate': 'Peitoral',
+  'Half Plate': 'Meia-Armadura',
+  'Ring Mail': 'Cota de Anéis',
+  'Chain Mail': 'Cota de Malha',
+  'Splint': 'Armadura de Talas',
+  'Plate': 'Armadura de Placas',
+  'Shield': 'Escudo',
+}
+
+export const spellNamesPt: Record<string, string> = {
+  // Truques
+  'Acid Splash': 'Respingo Ácido',
+  'Blade Ward': 'Proteção contra Lâminas',
+  'Chill Touch': 'Toque Frio',
+  'Dancing Lights': 'Luzes Dançantes',
+  'Druidcraft': 'Druidismo',
+  'Eldritch Blast': 'Rajada Mística',
+  'Elementalism': 'Elementalismo',
+  'Fire Bolt': 'Raio de Fogo',
+  'Guidance': 'Orientação',
+  'Light': 'Luz',
+  'Mage Hand': 'Mãos Mágicas',
+  'Mending': 'Consertar',
+  'Message': 'Mensagem',
+  'Minor Illusion': 'Ilusão Menor',
+  'Poison Spray': 'Rajada de Veneno',
+  'Prestidigitation': 'Prestidigitação',
+  'Produce Flame': 'Produzir Chama',
+  'Ray of Frost': 'Raio de Gelo',
+  'Resistance': 'Resistência',
+  'Sacred Flame': 'Chama Sagrada',
+  'Shillelagh': 'Bordão Místico',
+  'Shocking Grasp': 'Toque Chocante',
+  'Sorcerous Burst': 'Rajada Feiticeira',
+  'Spare the Dying': 'Estabilizar',
+  'Starry Wisp': 'Fogo-Fátuo Estrelado',
+  'Thaumaturgy': 'Taumaturgia',
+  'True Strike': 'Golpe Certeiro',
+  'Vicious Mockery': 'Zombaria Viciosa',
+  // 1º nível
+  'Alarm': 'Alarme',
+  'Animal Friendship': 'Amizade Animal',
+  'Bane': 'Perdição',
+  'Bless': 'Bênção',
+  'Burning Hands': 'Mãos Flamejantes',
+  'Charm Person': 'Enfeitiçar Pessoa',
+  'Chromatic Orb': 'Esfera Cromática',
+  'Color Spray': 'Leque Cromático',
+  'Command': 'Comando',
+  'Comprehend Languages': 'Compreender Idiomas',
+  'Create or Destroy Water': 'Criar ou Destruir Água',
+  'Cure Wounds': 'Curar Ferimentos',
+  'Detect Evil and Good': 'Detectar o Bem e o Mal',
+  'Detect Magic': 'Detectar Magia',
+  'Detect Poison and Disease': 'Detectar Veneno e Doença',
+  'Disguise Self': 'Disfarçar-se',
+  'Dissonant Whispers': 'Sussurros Dissonantes',
+  'Divine Favor': 'Favor Divino',
+  'Divine Smite': 'Destruição Divina',
+  'Ensnaring Strike': 'Golpe Constritor',
+  'Entangle': 'Emaranhar',
+  'Expeditious Retreat': 'Recuo Acelerado',
+  'Faerie Fire': 'Fogo das Fadas',
+  'False Life': 'Vida Falsa',
+  'Feather Fall': 'Queda Suave',
+  'Find Familiar': 'Encontrar Familiar',
+  'Floating Disk': 'Disco Flutuante',
+  'Fog Cloud': 'Névoa Obscurecente',
+  'Goodberry': 'Bom Fruto',
+  'Grease': 'Graxa',
+  'Guiding Bolt': 'Raio Guiador',
+  'Healing Word': 'Palavra Curativa',
+  'Hellish Rebuke': 'Repreensão Infernal',
+  'Heroism': 'Heroísmo',
+  'Hideous Laughter': 'Riso Histérico',
+  'Hex': 'Maldição',
+  "Hunter's Mark": 'Marca do Caçador',
+  'Ice Knife': 'Faca de Gelo',
+  'Identify': 'Identificação',
+  'Illusory Script': 'Escrita Ilusória',
+  'Inflict Wounds': 'Infligir Ferimentos',
+  'Jump': 'Salto',
+  'Longstrider': 'Passos Longos',
+  'Mage Armor': 'Armadura Arcana',
+  'Magic Missile': 'Mísseis Mágicos',
+  'Protection from Evil and Good': 'Proteção contra o Bem e o Mal',
+  'Purify Food and Drink': 'Purificar Alimentos',
+  'Ray of Sickness': 'Raio de Doença',
+  'Sanctuary': 'Santuário',
+  'Searing Smite': 'Destruição Lancinante',
+  'Shield': 'Escudo',
+  'Shield of Faith': 'Escudo da Fé',
+  'Silent Image': 'Imagem Silenciosa',
+  'Sleep': 'Sono',
+  'Speak with Animals': 'Falar com Animais',
+  'Thunderwave': 'Onda Trovejante',
+  'Unseen Servant': 'Servo Invisível',
+  // 2º nível
+  'Acid Arrow': 'Flecha Ácida',
+  'Aid': 'Ajuda',
+  'Alter Self': 'Alterar-se',
+  'Animal Messenger': 'Mensageiro Animal',
+  'Arcane Lock': 'Tranca Arcana',
+  "Arcanist's Magic Aura": 'Aura Mágica do Arcanista',
+  'Augury': 'Augúrio',
+  'Barkskin': 'Pele de Árvore',
+  'Blindness/Deafness': 'Cegueira/Surdez',
+  'Blur': 'Embaçar',
+  'Calm Emotions': 'Acalmar Emoções',
+  'Continual Flame': 'Chama Contínua',
+  'Darkness': 'Escuridão',
+  'Darkvision': 'Visão no Escuro',
+  'Detect Thoughts': 'Detectar Pensamentos',
+  "Dragon's Breath": 'Sopro do Dragão',
+  'Enhance Ability': 'Aprimorar Habilidade',
+  'Enlarge/Reduce': 'Aumentar/Reduzir',
+  'Enthrall': 'Cativar',
+  'Find Steed': 'Encontrar Montaria',
+  'Find Traps': 'Encontrar Armadilhas',
+  'Flame Blade': 'Lâmina Flamejante',
+  'Flaming Sphere': 'Esfera Flamejante',
+  'Gentle Repose': 'Repouso Tranquilo',
+  'Gust of Wind': 'Lufada de Vento',
+  'Heat Metal': 'Esquentar Metal',
+  'Hold Person': 'Imobilizar Pessoa',
+  'Invisibility': 'Invisibilidade',
+  'Knock': 'Arrombar',
+  'Lesser Restoration': 'Restauração Menor',
+  'Levitate': 'Levitação',
+  'Locate Animals or Plants': 'Localizar Animais ou Plantas',
+  'Locate Object': 'Localizar Objeto',
+  'Magic Mouth': 'Boca Mágica',
+  'Magic Weapon': 'Arma Mágica',
+  'Mind Spike': 'Espinho Mental',
+  'Mirror Image': 'Reflexos',
+  'Misty Step': 'Passo Nebuloso',
+  'Moonbeam': 'Raio Lunar',
+  'Pass without Trace': 'Passos sem Pegadas',
+  'Prayer of Healing': 'Oração Curativa',
+  'Protection from Poison': 'Proteção contra Veneno',
+  'Ray of Enfeeblement': 'Raio do Enfraquecimento',
+  'Rope Trick': 'Truque de Corda',
+  'Scorching Ray': 'Raio Ardente',
+  'See Invisibility': 'Ver o Invisível',
+  'Shatter': 'Despedaçar',
+  'Shining Smite': 'Destruição Brilhante',
+  'Silence': 'Silêncio',
+  'Spider Climb': 'Patas de Aranha',
+  'Spike Growth': 'Crescer Espinhos',
+  'Spiritual Weapon': 'Arma Espiritual',
+  'Suggestion': 'Sugestão',
+  'Warding Bond': 'Vínculo Protetor',
+  'Web': 'Teia',
+  'Zone of Truth': 'Zona da Verdade',
+  // 3º nível
+  'Animate Dead': 'Animar Mortos',
+  'Beacon of Hope': 'Sinal de Esperança',
+  'Bestow Curse': 'Rogar Maldição',
+  'Blink': 'Piscar',
+  'Call Lightning': 'Convocar Relâmpagos',
+  'Clairvoyance': 'Clarividência',
+  'Conjure Animals': 'Conjurar Animais',
+  'Counterspell': 'Contramágica',
+  'Create Food and Water': 'Criar Alimentos',
+  'Daylight': 'Luz do Dia',
+  'Dispel Magic': 'Dissipar Magia',
+  'Fear': 'Medo',
+  'Fireball': 'Bola de Fogo',
+  'Fly': 'Voo',
+  'Gaseous Form': 'Forma Gasosa',
+  'Glyph of Warding': 'Glifo de Vigilância',
+  'Haste': 'Velocidade',
+  'Hypnotic Pattern': 'Padrão Hipnótico',
+  'Lightning Bolt': 'Relâmpago',
+  'Magic Circle': 'Círculo Mágico',
+  'Major Image': 'Imagem Maior',
+  'Mass Healing Word': 'Palavra Curativa em Massa',
+  'Meld into Stone': 'Fundir-se em Pedra',
+  'Nondetection': 'Dificultar Detecção',
+  'Phantom Steed': 'Montaria Fantasmagórica',
+  'Plant Growth': 'Ampliar Plantas',
+  'Protection from Energy': 'Proteção contra Energia',
+  'Remove Curse': 'Remover Maldição',
+  'Revivify': 'Revivificar',
+  'Sending': 'Enviar Mensagem',
+  'Sleet Storm': 'Tempestade de Granizo',
+  'Slow': 'Lentidão',
+  'Speak with Dead': 'Falar com os Mortos',
+  'Speak with Plants': 'Falar com Plantas',
+  'Spirit Guardians': 'Guardiões Espirituais',
+  'Stinking Cloud': 'Névoa Fétida',
+  'Tiny Hut': 'Pequena Cabana',
+  'Tongues': 'Idiomas',
+  'Vampiric Touch': 'Toque Vampírico',
+  'Water Breathing': 'Respirar na Água',
+  'Water Walk': 'Andar na Água',
+  'Wind Wall': 'Muralha de Vento',
+  // 4º nível
+  'Arcane Eye': 'Olho Arcano',
+  'Aura of Life': 'Aura de Vida',
+  'Banishment': 'Banimento',
+  'Black Tentacles': 'Tentáculos Negros',
+  'Blight': 'Praga',
+  'Charm Monster': 'Enfeitiçar Monstro',
+  'Compulsion': 'Compulsão',
+  'Confusion': 'Confusão',
+  'Conjure Minor Elementals': 'Conjurar Elementais Menores',
+  'Conjure Woodland Beings': 'Conjurar Seres da Floresta',
+  'Control Water': 'Controlar Água',
+  'Death Ward': 'Proteção contra a Morte',
+  'Dimension Door': 'Porta Dimensional',
+  'Divination': 'Adivinhação',
+  'Dominate Beast': 'Dominar Besta',
+  'Fabricate': 'Fabricar',
+  'Faithful Hound': 'Cão Fiel',
+  'Fire Shield': 'Escudo de Fogo',
+  'Freedom of Movement': 'Movimentação Livre',
+  'Giant Insect': 'Inseto Gigante',
+  'Greater Invisibility': 'Invisibilidade Maior',
+  'Guardian of Faith': 'Guardião da Fé',
+  'Hallucinatory Terrain': 'Terreno Alucinógeno',
+  'Ice Storm': 'Tempestade de Gelo',
+  'Locate Creature': 'Localizar Criatura',
+  'Phantasmal Killer': 'Assassino Fantasmagórico',
+  'Polymorph': 'Metamorfose',
+  'Private Sanctum': 'Santuário Privado',
+  'Resilient Sphere': 'Esfera Resiliente',
+  'Secret Chest': 'Baú Secreto',
+  'Stone Shape': 'Moldar Pedra',
+  'Stoneskin': 'Pele de Pedra',
+  'Vitriolic Sphere': 'Esfera Vitriólica',
+  'Wall of Fire': 'Muralha de Fogo',
+  // 5º nível
+  'Animate Objects': 'Animar Objetos',
+  'Antilife Shell': 'Cúpula Antivida',
+  'Arcane Hand': 'Mão Arcana',
+  'Awaken': 'Despertar',
+  'Cloudkill': 'Névoa Mortal',
+  'Commune': 'Comunhão',
+  'Commune with Nature': 'Comunhão com a Natureza',
+  'Cone of Cold': 'Cone de Frio',
+  'Conjure Elemental': 'Conjurar Elemental',
+  'Contact Other Plane': 'Contatar Outro Plano',
+  'Contagion': 'Contágio',
+  'Creation': 'Criação',
+  'Dispel Evil and Good': 'Dissipar o Bem e o Mal',
+  'Dominate Person': 'Dominar Pessoa',
+  'Dream': 'Sonho',
+  'Flame Strike': 'Coluna de Chamas',
+  'Geas': 'Missão',
+  'Greater Restoration': 'Restauração Maior',
+  'Hallow': 'Consagrar',
+  'Hold Monster': 'Imobilizar Monstro',
+  'Insect Plague': 'Praga de Insetos',
+  'Instant Summons': 'Convocação Instantânea',
+  'Legend Lore': 'Conhecimento Lendário',
+  'Mass Cure Wounds': 'Curar Ferimentos em Massa',
+  'Mislead': 'Despistar',
+  'Modify Memory': 'Modificar Memória',
+  'Passwall': 'Passagem',
+  'Planar Binding': 'Ligação Planar',
+  'Raise Dead': 'Reviver os Mortos',
+  'Reincarnate': 'Reencarnação',
+  'Scrying': 'Vidência',
+  'Seeming': 'Semblante',
+  'Summon Dragon': 'Invocar Dragão',
+  'Telekinesis': 'Telecinésia',
+  'Telepathic Bond': 'Ligação Telepática',
+  'Teleportation Circle': 'Círculo de Teletransporte',
+  'Tree Stride': 'Caminhar em Árvores',
+  'Wall of Force': 'Muralha de Energia',
+  'Wall of Stone': 'Muralha de Pedra',
+  // 6º nível
+  'Blade Barrier': 'Barreira de Lâminas',
+  'Chain Lightning': 'Corrente de Relâmpagos',
+  'Circle of Death': 'Círculo da Morte',
+  'Conjure Fey': 'Conjurar Fada',
+  'Contingency': 'Contingência',
+  'Create Undead': 'Criar Mortos-Vivos',
+  'Disintegrate': 'Desintegrar',
+  'Eyebite': 'Mau-Olhado',
+  'Find the Path': 'Encontrar o Caminho',
+  'Flesh to Stone': 'Carne para Pedra',
+  'Forbiddance': 'Proibição',
+  'Freezing Sphere': 'Esfera Congelante',
+  'Globe of Invulnerability': 'Globo de Invulnerabilidade',
+  'Guards and Wards': 'Guardas e Proteções',
+  'Harm': 'Ferir',
+  'Heal': 'Curar',
+  "Heroes' Feast": 'Banquete dos Heróis',
+  'Irresistible Dance': 'Dança Irresistível',
+  'Magic Jar': 'Jarra Mágica',
+  'Mass Suggestion': 'Sugestão em Massa',
+  'Move Earth': 'Mover Terra',
+  'Planar Ally': 'Aliado Planar',
+  'Programmed Illusion': 'Ilusão Programada',
+  'Sunbeam': 'Raio Solar',
+  'Transport via Plants': 'Transporte por Plantas',
+  'True Seeing': 'Visão da Verdade',
+  'Wall of Ice': 'Muralha de Gelo',
+  'Wall of Thorns': 'Muralha de Espinhos',
+  'Wind Walk': 'Caminhar no Vento',
+  'Word of Recall': 'Palavra de Recordação',
+  // 7º nível
+  'Arcane Sword': 'Espada Arcana',
+  'Conjure Celestial': 'Conjurar Celestial',
+  'Delayed Blast Fireball': 'Bola de Fogo Controlável',
+  'Divine Word': 'Palavra Divina',
+  'Etherealness': 'Forma Etérea',
+  'Finger of Death': 'Dedo da Morte',
+  'Fire Storm': 'Tempestade de Fogo',
+  'Forcecage': 'Prisão de Energia',
+  'Magnificent Mansion': 'Mansão Magnífica',
+  'Mirage Arcane': 'Miragem',
+  'Plane Shift': 'Viagem Planar',
+  'Prismatic Spray': 'Rajada Prismática',
+  'Project Image': 'Projetar Imagem',
+  'Regenerate': 'Regeneração',
+  'Resurrection': 'Ressurreição',
+  'Reverse Gravity': 'Inverter a Gravidade',
+  'Sequester': 'Sequestrar',
+  'Simulacrum': 'Simulacro',
+  'Symbol': 'Símbolo',
+  'Teleport': 'Teletransporte',
+  // 8º nível
+  'Animal Shapes': 'Formas Animais',
+  'Antimagic Field': 'Campo Antimagia',
+  'Antipathy/Sympathy': 'Antipatia/Simpatia',
+  'Befuddlement': 'Embotamento',
+  'Clone': 'Clone',
+  'Control Weather': 'Controlar o Clima',
+  'Demiplane': 'Semiplano',
+  'Dominate Monster': 'Dominar Monstro',
+  'Earthquake': 'Terremoto',
+  'Feeblemind': 'Enfraquecer o Intelecto',
+  'Glibness': 'Lábia',
+  'Holy Aura': 'Aura Sagrada',
+  'Incendiary Cloud': 'Nuvem Incendiária',
+  'Maze': 'Labirinto',
+  'Mind Blank': 'Mente Vazia',
+  'Power Word Stun': 'Palavra de Poder: Atordoar',
+  'Sunburst': 'Explosão Solar',
+  'Tsunami': 'Tsunami',
+  // 9º nível
+  'Astral Projection': 'Projeção Astral',
+  'Foresight': 'Sexto Sentido',
+  'Gate': 'Portal',
+  'Imprisonment': 'Aprisionamento',
+  'Mass Heal': 'Cura Completa em Massa',
+  'Meteor Swarm': 'Chuva de Meteoros',
+  'Power Word Heal': 'Palavra de Poder: Curar',
+  'Power Word Kill': 'Palavra de Poder: Matar',
+  'Prismatic Wall': 'Muralha Prismática',
+  'Shapechange': 'Transformação',
+  'Storm of Vengeance': 'Tempestade da Vingança',
+  'Time Stop': 'Parar o Tempo',
+  'True Polymorph': 'Metamorfose Verdadeira',
+  'True Resurrection': 'Ressurreição Verdadeira',
+  'Weird': 'Terror Fantasmagórico',
+  'Wish': 'Desejo',
+}
+
+export const spellSchoolsPt: Record<string, string> = {
+  'Abjuration': 'Abjuração',
+  'Conjuration': 'Conjuração',
+  'Divination': 'Adivinhação',
+  'Enchantment': 'Encantamento',
+  'Evocation': 'Evocação',
+  'Illusion': 'Ilusão',
+  'Necromancy': 'Necromancia',
+  'Transmutation': 'Transmutação',
+}
+
+export const damageTypesPt: Record<string, string> = {
+  'bludgeoning': 'contundente',
+  'piercing': 'perfurante',
+  'slashing': 'cortante',
+  'acid': 'ácido',
+  'cold': 'frio',
+  'fire': 'fogo',
+  'force': 'energia',
+  'lightning': 'elétrico',
+  'necrotic': 'necrótico',
+  'poison': 'veneno',
+  'psychic': 'psíquico',
+  'radiant': 'radiante',
+  'thunder': 'trovejante',
+}
+
+export const backgroundNamesPt: Record<string, string> = {
+  // SRD 5.2.1 (2024)
+  'Acolyte': 'Acólito',
+  'Criminal': 'Criminoso',
+  'Sage': 'Sábio',
+  'Soldier': 'Soldado',
+  // SRD 5.1
+  'Charlatan': 'Charlatão',
+  'Entertainer': 'Artista',
+  'Folk Hero': 'Herói do Povo',
+  'Guild Artisan': 'Artesão de Guilda',
+  'Hermit': 'Eremita',
+  'Noble': 'Nobre',
+  'Outlander': 'Forasteiro',
+  'Sailor': 'Marinheiro',
+  'Urchin': 'Órfão',
+  'Artisan': 'Artesão',
+  'Farmer': 'Fazendeiro',
+  'Spy': 'Espião',
+}
+
+export const equipmentPacksPt: Record<string, string> = {
+  "Burglar's Pack": 'Pacote de Assaltante',
+  "Diplomat's Pack": 'Pacote de Diplomata',
+  "Dungeoneer's Pack": 'Pacote de Aventureiro',
+  "Entertainer's Pack": 'Pacote de Artista',
+  "Explorer's Pack": 'Pacote de Explorador',
+  "Priest's Pack": 'Pacote de Sacerdote',
+  "Scholar's Pack": 'Pacote de Estudioso',
+}
+
+export const classNamesPt: Record<string, string> = {
+  'Barbarian': 'Bárbaro',
+  'Bard': 'Bardo',
+  'Cleric': 'Clérigo',
+  'Druid': 'Druida',
+  'Fighter': 'Guerreiro',
+  'Monk': 'Monge',
+  'Paladin': 'Paladino',
+  'Ranger': 'Patrulheiro',
+  'Rogue': 'Ladino',
+  'Sorcerer': 'Feiticeiro',
+  'Warlock': 'Bruxo',
+  'Wizard': 'Mago',
+}
+
+export const raceNamesPt: Record<string, string> = {
+  // SRD 5.2.1 (2024)
+  'Dragonborn': 'Draconato',
+  'Dwarf': 'Anão',
+  'Elf': 'Elfo',
+  'Gnome': 'Gnomo',
+  'Goliath': 'Golias',
+  'Halfling': 'Halfling',
+  'Human': 'Humano',
+  'Orc': 'Orc',
+  'Tiefling': 'Tiefling',
+  // SRD 5.1
+  'Half-Elf': 'Meio-Elfo',
+  'Half-Orc': 'Meio-Orc',
+}
+
+export const subraceNamesPt: Record<string, string> = {
+  // Linhagens élficas
+  'Drow': 'Drow',
+  'High Elf': 'Alto Elfo',
+  'Wood Elf': 'Elfo da Floresta',
+  'Dark Elf (Drow)': 'Elfo Negro (Drow)',
+  // Linhagens gnômicas
+  'Forest Gnome': 'Gnomo da Floresta',
+  'Rock Gnome': 'Gnomo das Rochas',
+  // Ancestralidade dracônica
+  'Black (Acid)': 'Preto (Ácido)',
+  'Blue (Lightning)': 'Azul (Elétrico)',
+  'Brass (Fire)': 'Latão (Fogo)',
+  'Bronze (Lightning)': 'Bronze (Elétrico)',
+  'Copper (Acid)': 'Cobre (Ácido)',
+  'Gold (Fire)': 'Ouro (Fogo)',
+  'Green (Poison)': 'Verde (Veneno)',
+  'Red (Fire)': 'Vermelho (Fogo)',
+  'Silver (Cold)': 'Prata (Frio)',
+  'White (Cold)': 'Branco (Frio)',
+  // Ancestralidade gigante dos golias
+  "Cloud's Jaunt": 'Salto das Nuvens',
+  "Fire's Burn": 'Queima do Fogo',
+  "Frost's Chill": 'Calafrio da Geada',
+  "Hill's Tumble": 'Tombo da Colina',
+  "Stone's Endurance": 'Resistência da Pedra',
+  "Storm's Thunder": 'Trovão da Tempestade',
+  // Legados ínferos dos tieflings
+  'Abyssal': 'Abissal',
+  'Chthonic': 'Ctônico',
+  'Infernal': 'Infernal',
+  // SRD 5.1
+  'Hill Dwarf': 'Anão da Colina',
+  'Mountain Dwarf': 'Anão da Montanha',
+  'Lightfoot Halfling': 'Halfling Pés-Leves',
+  'Stout Halfling': 'Halfling Robusto',
+}
+
+export const skillNamesPt: Record<string, string> = {
+  'Acrobatics': 'Acrobacia',
+  'Animal Handling': 'Adestrar Animais',
+  'Arcana': 'Arcanismo',
+  'Athletics': 'Atletismo',
+  'Deception': 'Enganação',
+  'History': 'História',
+  'Insight': 'Intuição',
+  'Intimidation': 'Intimidação',
+  'Investigation': 'Investigação',
+  'Medicine': 'Medicina',
+  'Nature': 'Natureza',
+  'Perception': 'Percepção',
+  'Performance': 'Atuação',
+  'Persuasion': 'Persuasão',
+  'Religion': 'Religião',
+  'Sleight of Hand': 'Prestidigitação',
+  'Sleight Of Hand': 'Prestidigitação',
+  'Stealth': 'Furtividade',
+  'Survival': 'Sobrevivência',
+}
+
+export const proficiencyNamesPt: Record<string, string> = {
+  'light': 'Armaduras Leves',
+  'light armor': 'Armaduras Leves',
+  'medium': 'Armaduras Médias',
+  'medium armor': 'Armaduras Médias',
+  'heavy': 'Armaduras Pesadas',
+  'heavy armor': 'Armaduras Pesadas',
+  'shields': 'Escudos',
+  'simple': 'Armas Simples',
+  'simple weapons': 'Armas Simples',
+  'martial': 'Armas Marciais',
+  'martial weapons': 'Armas Marciais',
+  'all': 'Todas',
+  'martial weapons with the light property': 'Armas marciais com a propriedade Leve',
+  'martial weapons with the finesse or light property': 'Armas marciais com a propriedade Acuidade ou Leve',
+  "thieves' tools": 'Ferramentas de Ladrão',
+  'herbalism kit': 'Kit de Herbalismo',
+  'three musical instruments of your choice': 'Três instrumentos musicais à sua escolha',
+  "one artisan's tools or one musical instrument": 'Uma ferramenta de artesão ou um instrumento musical',
+  "calligrapher's supplies": 'Suprimentos de Calígrafo',
+  'one kind of gaming set': 'Um tipo de conjunto de jogos',
+}
+
+export const languageNamesPt: Record<string, string> = {
+  'Common': 'Comum',
+  'Dwarvish': 'Anão',
+  'Elvish': 'Élfico',
+  'Giant': 'Gigante',
+  'Gnomish': 'Gnômico',
+  'Goblin': 'Goblin',
+  'Halfling': 'Halfling',
+  'Orc': 'Orc',
+  'Abyssal': 'Abissal',
+  'Celestial': 'Celestial',
+  'Draconic': 'Dracônico',
+  'Deep Speech': 'Fala Profunda',
+  'Infernal': 'Infernal',
+  'Primordial': 'Primordial',
+  'Sylvan': 'Silvestre',
+  'Undercommon': 'Subcomum',
+  "Thieves' Cant": 'Gíria dos Ladrões',
+  'Druidic': 'Druídico',
+}
+
+export const subclassNamesPt: Record<string, string> = {
+  // SRD 5.2.1 (2024) — ids de src/data/dnd2024/classes.ts
+  'path-of-the-berserker': 'Caminho do Berserker',
+  'college-of-lore': 'Colégio do Conhecimento',
+  'life-domain': 'Domínio da Vida',
+  'circle-of-the-land': 'Círculo da Terra',
+  'champion': 'Campeão',
+  'warrior-of-the-open-hand': 'Guerreiro da Mão Aberta',
+  'oath-of-devotion': 'Juramento de Devoção',
+  'hunter': 'Caçador',
+  'thief': 'Ladrão',
+  'draconic-sorcery': 'Feitiçaria Dracônica',
+  'fiend-patron': 'Patrono Ínfero',
+  'evoker': 'Evocador',
+  // SRD 5.1 — ids de src/data/dnd5e/classes.ts
+}
+
+export const sizeNamesPt: Record<string, string> = {
+  'Tiny': 'Miúdo',
+  'Small': 'Pequeno',
+  'Medium': 'Médio',
+  'Large': 'Grande',
+  'Huge': 'Enorme',
+  'Gargantuan': 'Imenso',
+}
+
+export const alignmentNamesPt: Record<string, string> = {
+  lg: 'Leal e Bom',
+  ng: 'Neutro e Bom',
+  cg: 'Caótico e Bom',
+  ln: 'Leal e Neutro',
+  tn: 'Neutro',
+  cn: 'Caótico e Neutro',
+  le: 'Leal e Mau',
+  ne: 'Neutro e Mau',
+  ce: 'Caótico e Mau',
+}
+
+/** Talentos do SRD (origem, gerais, estilo de luta e dádivas épicas) e
+ * características de classe/subclasse do SRD 5.2.1. A categoria 'feature'
+ * mistura os dois, como na tabela italiana. */
+export const featureNamesPt: Record<string, string> = {
+  'jack-of-all-trades': 'Pau para Toda Obra',
+  // Talentos
+  'Alert': 'Alerta',
+  'Magic Initiate': 'Iniciado em Magia',
+  'Magic Initiate (Cleric)': 'Iniciado em Magia (Clérigo)',
+  'Magic Initiate (Druid)': 'Iniciado em Magia (Druida)',
+  'Magic Initiate (Wizard)': 'Iniciado em Magia (Mago)',
+  'Savage Attacker': 'Atacante Selvagem',
+  'Skilled': 'Habilidoso',
+  'Ability Score Improvement': 'Aumento no Valor de Atributo',
+  'Grappler': 'Agarrador',
+  'Archery': 'Arquearia',
+  'Defense': 'Defesa',
+  'Great Weapon Fighting': 'Combate com Armas Grandes',
+  'Two-Weapon Fighting': 'Combate com Duas Armas',
+  'Boon of Combat Prowess': 'Dádiva da Proeza em Combate',
+  'Boon of Dimensional Travel': 'Dádiva da Viagem Dimensional',
+  'Boon of Fate': 'Dádiva do Destino',
+  'Boon of Irresistible Offense': 'Dádiva da Ofensa Irresistível',
+  'Boon of Spell Recall': 'Dádiva da Recordação de Magias',
+  'Boon of the Night Spirit': 'Dádiva do Espírito Noturno',
+  'Boon of Truesight': 'Dádiva da Visão Verdadeira',
+  'Epic Boon': 'Dádiva Épica',
+  // Características comuns / de várias classes
+  'Spellcasting': 'Conjuração',
+  'Pact Magic': 'Magia de Pacto',
+  'Expertise': 'Especialização',
+  'Extra Attack': 'Ataque Extra',
+  'Two Extra Attacks': 'Dois Ataques Extras',
+  'Three Extra Attacks': 'Três Ataques Extras',
+  'Fighting Style': 'Estilo de Luta',
+  'Additional Fighting Style': 'Estilo de Luta Adicional',
+  'Weapon Mastery': 'Maestria em Armas',
+  'Channel Divinity': 'Canalizar Divindade',
+  'Evasion': 'Evasão',
+  'Unarmored Defense': 'Defesa sem Armadura',
+  'Unarmored Movement': 'Movimento sem Armadura',
+  'Subclass': 'Subclasse',
+  'Barbarian Subclass': 'Subclasse de Bárbaro',
+  'Bard Subclass': 'Subclasse de Bardo',
+  'Cleric Subclass': 'Subclasse de Clérigo',
+  'Druid Subclass': 'Subclasse de Druida',
+  'Fighter Subclass': 'Subclasse de Guerreiro',
+  'Monk Subclass': 'Subclasse de Monge',
+  'Paladin Subclass': 'Subclasse de Paladino',
+  'Ranger Subclass': 'Subclasse de Patrulheiro',
+  'Rogue Subclass': 'Subclasse de Ladino',
+  'Sorcerer Subclass': 'Subclasse de Feiticeiro',
+  'Warlock Subclass': 'Subclasse de Bruxo',
+  'Wizard Subclass': 'Subclasse de Mago',
+  'Barbarian Subclass feature': 'Característica de subclasse de Bárbaro',
+  'Bard Subclass feature': 'Característica de subclasse de Bardo',
+  'Cleric Subclass feature': 'Característica de subclasse de Clérigo',
+  'Druid Subclass feature': 'Característica de subclasse de Druida',
+  'Fighter Subclass feature': 'Característica de subclasse de Guerreiro',
+  'Monk Subclass feature': 'Característica de subclasse de Monge',
+  'Paladin Subclass feature': 'Característica de subclasse de Paladino',
+  'Ranger Subclass feature': 'Característica de subclasse de Patrulheiro',
+  'Rogue Subclass feature': 'Característica de subclasse de Ladino',
+  'Sorcerer Subclass feature': 'Característica de subclasse de Feiticeiro',
+  'Warlock Subclass feature': 'Característica de subclasse de Bruxo',
+  'Wizard Subclass feature': 'Característica de subclasse de Mago',
+  // Bárbaro
+  'Rage': 'Fúria',
+  'Danger Sense': 'Sentido de Perigo',
+  'Reckless Attack': 'Ataque Descuidado',
+  'Primal Knowledge': 'Conhecimento Primitivo',
+  'Fast Movement': 'Movimento Rápido',
+  'Feral Instinct': 'Instinto Selvagem',
+  'Instinctive Pounce': 'Bote Instintivo',
+  'Brutal Strike': 'Golpe Brutal',
+  'Improved Brutal Strike': 'Golpe Brutal Aprimorado',
+  'Relentless Rage': 'Fúria Implacável',
+  'Persistent Rage': 'Fúria Persistente',
+  'Indomitable Might': 'Poder Indomável',
+  'Primal Champion': 'Campeão Primitivo',
+  'Frenzy': 'Frenesi',
+  'Mindless Rage': 'Fúria Cega',
+  'Retaliation': 'Retaliação',
+  'Intimidating Presence': 'Presença Intimidante',
+  // Bardo
+  'Bardic Inspiration': 'Inspiração de Bardo',
+  'Font of Inspiration': 'Fonte de Inspiração',
+  'Countercharm': 'Contra-encanto',
+  'Magical Secrets': 'Segredos Mágicos',
+  'Superior Inspiration': 'Inspiração Superior',
+  'Words of Creation': 'Palavras da Criação',
+  'Bonus Proficiencies': 'Proficiências Bônus',
+  'Cutting Words': 'Palavras Cortantes',
+  'Magical Discoveries': 'Descobertas Mágicas',
+  'Peerless Skill': 'Habilidade Incomparável',
+  // Clérigo
+  'Divine Order': 'Ordem Divina',
+  'Sear Undead': 'Queimar Mortos-Vivos',
+  'Blessed Strikes': 'Golpes Abençoados',
+  'Improved Blessed Strikes': 'Golpes Abençoados Aprimorados',
+  'Divine Intervention': 'Intervenção Divina',
+  'Greater Divine Intervention': 'Intervenção Divina Maior',
+  'Disciple of Life': 'Discípulo da Vida',
+  'Life Domain Spells': 'Magias do Domínio da Vida',
+  'Preserve Life': 'Preservar a Vida',
+  'Blessed Healer': 'Curandeiro Abençoado',
+  'Supreme Healing': 'Cura Suprema',
+  // Druida
+  'Druidic': 'Druídico',
+  'Wild Shape': 'Forma Selvagem',
+  'Wild Resurgence': 'Ressurgimento Selvagem',
+  'Elemental Fury': 'Fúria Elemental',
+  'Improved Elemental Fury': 'Fúria Elemental Aprimorada',
+  'Beast Spells': 'Magias Bestiais',
+  'Archdruid': 'Arquidruida',
+  'Circle of the Land Spells': 'Magias do Círculo da Terra',
+  "Land's Aid": 'Ajuda da Terra',
+  'Natural Recovery': 'Recuperação Natural',
+  "Nature's Ward": 'Proteção da Natureza',
+  "Nature's Sanctuary": 'Santuário da Natureza',
+  "Nature's Veil": 'Véu da Natureza',
+  // Guerreiro
+  'Second Wind': 'Retomar o Fôlego',
+  'Action Surge (one use)': 'Surto de Ação (um uso)',
+  'Action Surge (two uses)': 'Surto de Ação (dois usos)',
+  'Tactical Mind': 'Mente Tática',
+  'Tactical Shift': 'Deslocamento Tático',
+  'Indomitable (one use)': 'Indomável (um uso)',
+  'Indomitable (two uses)': 'Indomável (dois usos)',
+  'Indomitable (three uses)': 'Indomável (três usos)',
+  'Tactical Master': 'Mestre Tático',
+  'Studied Attacks': 'Ataques Estudados',
+  'Improved Critical': 'Crítico Aprimorado',
+  'Superior Critical': 'Crítico Superior',
+  'Remarkable Athlete': 'Atleta Notável',
+  'Heroic Warrior': 'Guerreiro Heroico',
+  'Survivor': 'Sobrevivente',
+  // Monge
+  'Martial Arts': 'Artes Marciais',
+  "Monk's Focus": 'Foco do Monge',
+  'Deflect Attacks': 'Desviar Ataques',
+  'Deflect Energy': 'Desviar Energia',
+  'Slow Fall': 'Queda Lenta',
+  'Stunning Strike': 'Golpe Atordoante',
+  'Empowered Strikes': 'Golpes Potencializados',
+  'Acrobatic Movement': 'Movimento Acrobático',
+  'Heightened Focus': 'Foco Elevado',
+  'Self-Restoration': 'Autorrestauração',
+  'Disciplined Survivor': 'Sobrevivente Disciplinado',
+  'Perfect Focus': 'Foco Perfeito',
+  'Superior Defense': 'Defesa Superior',
+  'Body and Mind': 'Corpo e Mente',
+  'Open Hand Technique': 'Técnica da Mão Aberta',
+  'Fleet Step': 'Passo Veloz',
+  'Restoring Touch': 'Toque Restaurador',
+  'Quivering Palm': 'Palma Vibrante',
+  'Wholeness of Body': 'Integridade do Corpo',
+  // Paladino
+  'Lay On Hands': 'Imposição das Mãos',
+  "Paladin's Smite": 'Destruição do Paladino',
+  'Faithful Steed': 'Corcel Fiel',
+  'Aura of Protection': 'Aura de Proteção',
+  'Aura of Courage': 'Aura de Coragem',
+  'Aura Expansion': 'Expansão da Aura',
+  'Abjure Foes': 'Abjurar Inimigos',
+  'Radiant Strikes': 'Golpes Radiantes',
+  'Oath of Devotion Spells': 'Magias do Juramento de Devoção',
+  'Sacred Weapon': 'Arma Sagrada',
+  'Aura of Devotion': 'Aura de Devoção',
+  'Smite of Protection': 'Destruição de Proteção',
+  'Holy Nimbus': 'Nimbo Sagrado',
+  // Patrulheiro
+  'Favored Enemy': 'Inimigo Favorito',
+  'Deft Explorer': 'Explorador Hábil',
+  'Roving': 'Andarilho',
+  'Tireless': 'Incansável',
+  'Relentless Hunter': 'Caçador Implacável',
+  "Nature's Veil (Ranger)": 'Véu da Natureza',
+  'Precise Hunter': 'Caçador Preciso',
+  'Feral Senses': 'Sentidos Selvagens',
+  'Foe Slayer': 'Matador de Inimigos',
+  "Hunter's Prey": 'Presa do Caçador',
+  'Defensive Tactics': 'Táticas Defensivas',
+  'Multiattack': 'Ataque Múltiplo',
+  "Superior Hunter's Prey": 'Presa do Caçador Superior',
+  "Superior Hunter's Defense": 'Defesa do Caçador Superior',
+  "Hunter's Lore": 'Saber do Caçador',
+  // Ladino
+  'Sneak Attack': 'Ataque Furtivo',
+  "Thieves' Cant": 'Gíria dos Ladrões',
+  'Cunning Action': 'Ação Ardilosa',
+  'Cunning Strike': 'Golpe Ardiloso',
+  'Improved Cunning Strike': 'Golpe Ardiloso Aprimorado',
+  'Devious Strikes': 'Golpes Ardilosos',
+  'Uncanny Dodge': 'Esquiva Sobrenatural',
+  'Reliable Talent': 'Talento Confiável',
+  'Steady Aim': 'Mira Firme',
+  'Slippery Mind': 'Mente Escorregadia',
+  'Elusive': 'Elusivo',
+  'Stroke of Luck': 'Golpe de Sorte',
+  'Fast Hands': 'Mãos Rápidas',
+  'Second-Story Work': 'Trabalho de Segundo Andar',
+  'Supreme Sneak': 'Furtividade Suprema',
+  'Use Magic Device': 'Usar Item Mágico',
+  "Thief's Reflexes": 'Reflexos de Ladrão',
+  // Feiticeiro
+  'Innate Sorcery': 'Feitiçaria Inata',
+  'Font of Magic': 'Fonte de Magia',
+  'Metamagic': 'Metamagia',
+  'Sorcerous Restoration': 'Restauração Feiticeira',
+  'Sorcery Incarnate': 'Feitiçaria Encarnada',
+  'Arcane Apotheosis': 'Apoteose Arcana',
+  'Draconic Resilience': 'Resiliência Dracônica',
+  'Draconic Spells': 'Magias Dracônicas',
+  'Elemental Affinity': 'Afinidade Elemental',
+  'Dragon Wings': 'Asas de Dragão',
+  'Dragon Companion': 'Companheiro Dragão',
+  // Bruxo
+  'Eldritch Invocations': 'Invocações Místicas',
+  'Magical Cunning': 'Astúcia Mágica',
+  'Contact Patron': 'Contatar Patrono',
+  'Mystic Arcanum (level 6 spell)': 'Arcano Místico (magia de 6º nível)',
+  'Mystic Arcanum (level 7 spell)': 'Arcano Místico (magia de 7º nível)',
+  'Mystic Arcanum (level 8 spell)': 'Arcano Místico (magia de 8º nível)',
+  'Mystic Arcanum (level 9 spell)': 'Arcano Místico (magia de 9º nível)',
+  'Eldritch Master': 'Mestre Místico',
+  'Fiend Spells': 'Magias do Ínfero',
+  "Dark One's Blessing": 'Bênção do Sombrio',
+  "Dark One's Own Luck": 'Sorte do Sombrio',
+  'Fiendish Resilience': 'Resiliência Infernal',
+  'Hurl Through Hell': 'Arremessar pelo Inferno',
+  // Mago
+  'Ritual Adept': 'Adepto de Rituais',
+  'Arcane Recovery': 'Recuperação Arcana',
+  'Scholar': 'Estudioso',
+  'Memorize Spell': 'Memorizar Magia',
+  'Spell Mastery': 'Maestria em Magias',
+  'Signature Spells': 'Magias Assinatura',
+  'Evocation Savant': 'Sábio da Evocação',
+  'Potent Cantrip': 'Truque Potente',
+  'Sculpt Spells': 'Esculpir Magias',
+  'Empowered Evocation': 'Evocação Potencializada',
+  'Overchannel': 'Sobrecarga',
+  // Aliases com apóstrofo tipográfico, como vêm dos dados
+  'Dark One’s Blessing': 'Bênção do Sombrio',
+  'Dark One’s Own Luck': 'Sorte do Sombrio',
+  'Hunter’s Lore': 'Saber do Caçador',
+  'Hunter’s Prey': 'Presa do Caçador',
+  'Land’s Aid': 'Ajuda da Terra',
+  'Monk’s Focus': 'Foco do Monge',
+  'Nature’s Sanctuary': 'Santuário da Natureza',
+  'Nature’s Veil': 'Véu da Natureza',
+  'Nature’s Ward': 'Proteção da Natureza',
+  'Paladin’s Smite': 'Destruição do Paladino',
+  'Superior Hunter’s Defense': 'Defesa do Caçador Superior',
+  'Superior Hunter’s Prey': 'Presa do Caçador Superior',
+  'Thief’s Reflexes': 'Reflexos de Ladrão',
+  'Thieves’ Cant': 'Gíria dos Ladrões',
+}
+
+/** Traços de espécie do SRD 5.2.1, pelos ids dos dados. */
+export const traitNamesPt: Record<string, string> = {
+  'draconic-ancestry': 'Ancestralidade Dracônica',
+  'breath-weapon': 'Arma de Sopro',
+  'damage-resistance-draconic': 'Resistência a Dano',
+  'darkvision-60': 'Visão no Escuro (18 m)',
+  'darkvision-120': 'Visão no Escuro (36 m)',
+  'draconic-flight': 'Voo Dracônico',
+  'dragonborn-black': 'Ancestralidade: Preto',
+  'dragonborn-blue': 'Ancestralidade: Azul',
+  'dragonborn-brass': 'Ancestralidade: Latão',
+  'dragonborn-bronze': 'Ancestralidade: Bronze',
+  'dragonborn-copper': 'Ancestralidade: Cobre',
+  'dragonborn-gold': 'Ancestralidade: Ouro',
+  'dragonborn-green': 'Ancestralidade: Verde',
+  'dragonborn-red': 'Ancestralidade: Vermelho',
+  'dragonborn-silver': 'Ancestralidade: Prata',
+  'dragonborn-white': 'Ancestralidade: Branco',
+  'dwarven-resilience': 'Resiliência Anã',
+  'dwarven-toughness': 'Tenacidade Anã',
+  'stonecunning': 'Conhecimento de Pedras',
+  'elven-lineage': 'Linhagem Élfica',
+  'fey-ancestry': 'Ancestralidade Feérica',
+  'keen-senses': 'Sentidos Aguçados',
+  'trance': 'Transe',
+  'elf-drow': 'Linhagem: Drow',
+  'elf-high-elf': 'Linhagem: Alto Elfo',
+  'elf-wood-elf': 'Linhagem: Elfo da Floresta',
+  'gnomish-cunning': 'Astúcia Gnômica',
+  'gnomish-lineage': 'Linhagem Gnômica',
+  'gnome-forest-gnome': 'Linhagem: Gnomo da Floresta',
+  'gnome-rock-gnome': 'Linhagem: Gnomo das Rochas',
+  'giant-ancestry': 'Ancestralidade Gigante',
+  'large-form': 'Forma Grande',
+  'powerful-build': 'Porte Poderoso',
+  'goliath-clouds-jaunt': 'Salto das Nuvens',
+  'goliath-fires-burn': 'Queima do Fogo',
+  'goliath-frosts-chill': 'Calafrio da Geada',
+  'goliath-hills-tumble': 'Tombo da Colina',
+  'goliath-stones-endurance': 'Resistência da Pedra',
+  'goliath-storms-thunder': 'Trovão da Tempestade',
+  'brave': 'Corajoso',
+  'halfling-nimbleness': 'Agilidade Halfling',
+  'luck': 'Sorte',
+  'naturally-stealthy': 'Furtividade Natural',
+  'resourceful': 'Engenhoso',
+  'skillful': 'Habilidoso',
+  'versatile': 'Versátil',
+  'adrenaline-rush': 'Descarga de Adrenalina',
+  'relentless-endurance': 'Resistência Implacável',
+  'fiendish-legacy': 'Legado Ínfero',
+  'otherworldly-presence': 'Presença Sobrenatural',
+  'tiefling-abyssal': 'Legado: Abissal',
+  'tiefling-chthonic': 'Legado: Ctônico',
+  'tiefling-infernal': 'Legado: Infernal',
+  // SRD 5.1
+  'darkvision': 'Visão no Escuro',
+  'dwarven-combat-training': 'Treinamento de Combate Anão',
+  'tool-proficiency': 'Proficiência com Ferramentas',
+  'elf-weapon-training': 'Treinamento com Armas Élficas',
+  'mask-of-the-wild': 'Máscara da Natureza',
+  'cantrip': 'Truque',
+  'superior-darkvision': 'Visão no Escuro Superior',
+  'sunlight-sensitivity': 'Sensibilidade à Luz do Sol',
+  'drow-magic': 'Magia Drow',
+  'natural-illusionist': 'Ilusionista Natural',
+  'speak-with-small-beasts': 'Falar com Feras Pequenas',
+  'artificers-lore': 'Saber do Artífice',
+  'tinker': 'Engenhoqueiro',
+  'hellish-resistance': 'Resistência Infernal',
+  'infernal-legacy': 'Legado Infernal',
+  'savage-attacks': 'Ataques Selvagens',
+  'menacing': 'Ameaçador',
+  'fleet-of-foot': 'Pés Ligeiros',
+  'draconic-ancestry-damage': 'Ancestralidade Dracônica',
+}
+
+/** Equipamento inicial dos antecedentes do SRD 5.2.1 e itens comuns. */
+export const equipmentNamesPt: Record<string, string> = {
+  "Calligrapher's Supplies": 'Suprimentos de Calígrafo',
+  'Book (prayers)': 'Livro (orações)',
+  'Book (history)': 'Livro (história)',
+  'Holy Symbol': 'Símbolo Sagrado',
+  'Parchment (10 sheets)': 'Pergaminho (10 folhas)',
+  'Parchment (8 sheets)': 'Pergaminho (8 folhas)',
+  'Robe': 'Manto',
+  '8 GP': '8 po',
+  '16 GP': '16 po',
+  '14 GP': '14 po',
+  '2 Daggers': '2 adagas',
+  "Thieves' Tools": 'Ferramentas de Ladrão',
+  'Crowbar': 'Pé de Cabra',
+  '2 Pouches': '2 bolsas',
+  "Traveler's Clothes": 'Roupas de Viajante',
+  'Quarterstaff': 'Bordão',
+  'Spear': 'Lança',
+  'Shortbow': 'Arco Curto',
+  '20 Arrows': '20 flechas',
+  'Gaming Set': 'Conjunto de Jogos',
+  "Healer's Kit": 'Kit de Curandeiro',
+  'Quiver': 'Aljava',
+  'One kind of Gaming Set': 'Um tipo de conjunto de jogos',
+  'Backpack': 'Mochila',
+  'Bedroll': 'Saco de Dormir',
+  'Torch': 'Tocha',
+  'Rations': 'Rações',
+  'Waterskin': 'Cantil',
+  'Rope': 'Corda',
+  'Tinderbox': 'Caixa de Fogo',
+  'Spellbook': 'Grimório',
+  'Component Pouch': 'Bolsa de Componentes',
+  'Arcane Focus': 'Foco Arcano',
+  'Druidic Focus': 'Foco Druídico',
+  'Musical Instrument': 'Instrumento Musical',
+  'Common Clothes': 'Roupas Comuns',
+  'Fine Clothes': 'Roupas Finas',
+  'Costume': 'Fantasia',
+  'Disguise Kit': 'Kit de Disfarce',
+  'Forgery Kit': 'Kit de Falsificação',
+  'Herbalism Kit': 'Kit de Herbalismo',
+  'Pouch': 'Bolsa',
+  'Belt Pouch': 'Algibeira',
+  'Dagger': 'Adaga',
+  'Shield': 'Escudo',
+  'Leather Armor': 'Armadura de Couro',
+  'Studded Leather Armor': 'Armadura de Couro Batido',
+  'Chain Mail': 'Cota de Malha',
+  'Scale Mail': 'Brunea',
+  'Longsword': 'Espada Longa',
+  'Shortsword': 'Espada Curta',
+  'Longbow': 'Arco Longo',
+  'Light Crossbow': 'Besta Leve',
+  'Handaxe': 'Machadinha',
+  'Javelin': 'Azagaia',
+  'Mace': 'Maça',
+  'Scimitar': 'Cimitarra',
+  'Sickle': 'Foice',
+  'Sling': 'Funda',
+  'Dart': 'Dardo',
+  'Club': 'Clava',
+  'Greatclub': 'Clava Grande',
+  'Warhammer': 'Martelo de Guerra',
+  'Rapier': 'Rapieira',
+  'Battleaxe': 'Machado de Batalha',
+  'Greataxe': 'Machado Grande',
+  'Greatsword': 'Espada Grande',
+}
+
 /**
- * Translate a game term to Italian. Returns the original if no translation exists.
+ * Translate a game term to Italian ('it') or Brazilian Portuguese ('pt').
+ * Returns the original if no translation exists.
  */
 export type GameTermCategory = 'weapon' | 'armor' | 'spell' | 'school' | 'damageType' | 'pack' | 'background' | 'class' | 'race' | 'subrace' | 'skill' | 'proficiency' | 'feature' | 'trait' | 'language' | 'subclass' | 'equipment' | 'size' | 'alignment'
 
@@ -2193,6 +3204,7 @@ export function translateGameTerm(
   category: GameTermCategory,
   variant?: string,
 ): string {
+  const lang = locale.startsWith('pt') ? 'pt' : locale.startsWith('it') ? 'it' : 'en'
   // Specie, sottorazze e background arrivano tanto come nome inglese quanto
   // come id kebab-case: l'id va risolto anche in inglese, altrimenti la scheda
   // stampa lo slug ('risen-purgatory', 'dark-elf').
@@ -2200,24 +3212,32 @@ export function translateGameTerm(
     const itMap = category === 'race' ? raceNamesIt
       : category === 'subrace' ? subraceNamesIt
         : backgroundNamesIt
+    const ptMap = category === 'race' ? raceNamesPt
+      : category === 'subrace' ? subraceNamesPt
+        : backgroundNamesPt
     const idMap = category === 'race' ? raceIdToName
       : category === 'subrace' ? subraceIdToName
         : backgroundIdToName
-    const english = itMap[name] !== undefined ? name : englishNameFromId(name, idMap)
-    if (locale !== 'it') return english
-    return itMap[name] ?? itMap[english] ?? english
+    const english = itMap[name] !== undefined || ptMap[name] !== undefined
+      ? name
+      : englishNameFromId(name, idMap)
+    if (lang === 'en') return english
+    const map = lang === 'pt' ? ptMap : itMap
+    return map[name] ?? map[english] ?? english
   }
   if (category === 'alignment') {
-    const map = locale === 'it' ? alignmentNamesIt : alignmentNamesEn
+    const map = lang === 'it' ? alignmentNamesIt
+      : lang === 'pt' ? alignmentNamesPt
+        : alignmentNamesEn
     return map[name] ?? name
   }
   // Le competenze arrivano come id minuscoli ('light', 'martial'): anche in
   // inglese vanno presentate per esteso, non come li scrive il file dati.
-  if (category === 'proficiency' && locale !== 'it') {
+  if (category === 'proficiency' && lang === 'en') {
     const titled = name.split(/[-\s]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
     return proficiencyNamesEn[name] ?? titled
   }
-  if (locale !== 'it') {
+  if (lang === 'en') {
     // Trait ids are kebab-case, so they need presenting even in English.
     // featuresTraits mescola nomi di privilegi ('Spellcasting') e id di tratti
     // razziali ('darkvision'): anche qui l'id va presentato, non stampato.
@@ -2225,24 +3245,26 @@ export function translateGameTerm(
     return name
   }
 
+  const pt = lang === 'pt'
   switch (category) {
     case 'weapon':
-      return weaponNamesIt[name] ?? name
+      return (pt ? weaponNamesPt : weaponNamesIt)[name] ?? name
     case 'armor':
-      return armorNamesIt[name] ?? name
+      return (pt ? armorNamesPt : armorNamesIt)[name] ?? name
     case 'spell':
-      return spellNamesIt[name] ?? name
+      return (pt ? spellNamesPt : spellNamesIt)[name] ?? name
     case 'school':
-      return spellSchoolsIt[name] ?? name
+      return (pt ? spellSchoolsPt : spellSchoolsIt)[name] ?? name
     case 'damageType':
-      return damageTypesIt[name] ?? name
+      return (pt ? damageTypesPt : damageTypesIt)[name] ?? name
     case 'pack':
-      return equipmentPacksIt[name] ?? name
+      return (pt ? equipmentPacksPt : equipmentPacksIt)[name] ?? name
     case 'class': {
       // Variant-specific dicts use lowercase IDs; standard dict uses capitalized English names.
       // Try both forms to handle either input style.
       const lowered = name.toLowerCase()
       const capitalized = name.charAt(0).toUpperCase() + name.slice(1)
+      if (pt) return classNamesPt[capitalized] ?? classNamesPt[name] ?? name
       if (variant === 'brancalonia') {
         return brancaloniaClassNamesIt[lowered] ?? brancaloniaClassNamesIt[name] ?? classNamesIt[capitalized] ?? classNamesIt[name] ?? name
       }
@@ -2252,29 +3274,48 @@ export function translateGameTerm(
       return classNamesIt[capitalized] ?? classNamesIt[name] ?? name
     }
     case 'skill': {
-      if (skillNamesIt[name]) return skillNamesIt[name]
+      const map = pt ? skillNamesPt : skillNamesIt
+      if (map[name]) return map[name]
       const skillCapitalized = name.split(/[-\s]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
-      return skillNamesIt[skillCapitalized] ?? name
+      return map[skillCapitalized] ?? name
     }
     case 'proficiency': {
-      if (proficiencyNamesIt[name]) return proficiencyNamesIt[name]
+      const map = pt ? proficiencyNamesPt : proficiencyNamesIt
+      if (map[name]) return map[name]
       // Individual weapon/armor proficiencies come in lowercase (e.g. "hand crossbow", "light armor")
       const profCapitalized = name.split(/[-\s]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
-      return proficiencyNamesIt[profCapitalized] ?? weaponNamesIt[profCapitalized] ?? armorNamesIt[profCapitalized] ?? name
+      const weapons = pt ? weaponNamesPt : weaponNamesIt
+      const armors = pt ? armorNamesPt : armorNamesIt
+      return map[profCapitalized] ?? weapons[profCapitalized] ?? armors[profCapitalized] ?? name
     }
-    case 'feature':
+    case 'feature': {
       // featuresTraits mixes class/subclass feature names with racial trait ids
-      return featureNamesIt[name] ?? traitNamesIt[name] ?? name
-    case 'trait':
-      return traitNamesIt[name] ?? name
+      const found = pt
+        ? featureNamesPt[name] ?? traitNamesPt[name]
+        : featureNamesIt[name] ?? traitNamesIt[name]
+      // Em PT, um id sem tradução é apresentado legível, não como slug.
+      return found ?? (pt ? prettifyTraitId(name) : name)
+    }
+    case 'trait': {
+      const found = (pt ? traitNamesPt : traitNamesIt)[name]
+      return found ?? (pt ? prettifyTraitId(name) : name)
+    }
     case 'language':
-      return languageNamesIt[name] ?? name
-    case 'subclass':
-      return subclassNamesIt[name] ?? name
+      return (pt ? languageNamesPt : languageNamesIt)[name] ?? name
+    case 'subclass': {
+      const map = pt ? subclassNamesPt : subclassNamesIt
+      if (map[name]) return map[name]
+      // Em PT também aceita o nome inglês ('Path of the Berserker').
+      if (pt) {
+        const kebab = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+        return map[kebab] ?? name
+      }
+      return name
+    }
     case 'equipment':
-      return equipmentNamesIt[name] ?? name
+      return (pt ? equipmentNamesPt : equipmentNamesIt)[name] ?? name
     case 'size':
-      return sizeNamesIt[name] ?? name
+      return (pt ? sizeNamesPt : sizeNamesIt)[name] ?? name
     default:
       return name
   }

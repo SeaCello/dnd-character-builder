@@ -5,11 +5,12 @@ import { preloadVariantData, getBackgrounds } from '@/data'
 import { GAME_VARIANTS } from '@/stores/app'
 
 /**
- * Trenta background su quarantatré dichiarano competenze negli strumenti, e
- * tre di Brancalonia anche nelle armi — ma non arrivavano mai al personaggio:
- * il passo Background le mostrava e basta, e il generatore componeva
- * `proficienciesOther` dalla sola classe. Il ciarlatano usciva senza il
- * trucco per il travestimento, il polveriere senza le armi da fuoco.
+ * Diversi background dichiarano competenze negli strumenti, ma non arrivavano
+ * mai al personaggio: il passo Background le mostrava e basta, e il generatore
+ * componeva `proficienciesOther` dalla sola classe.
+ *
+ * Fork solo D&D 2024: GAME_VARIANTS ha una sola voce, e un argomento di
+ * variante legata (salvato/importato) legge gli stessi background 2024.
  */
 beforeAll(async () => {
   setActivePinia(createPinia())
@@ -42,21 +43,19 @@ describe.each(GAME_VARIANTS)('competenze del background — %s', variante => {
   })
 })
 
-describe('competenze nelle armi dei background di Brancalonia', () => {
-  it('le tre che il manuale concede sono nei dati', () => {
-    const bg = getBackgrounds('brancalonia')
-    const atteso: Record<string, string[]> = {
-      'fork-adept': ['Bright cudgel', 'Double bright cudgel'],
-      'fork-renegade': ['Bright cudgel', 'Double bright cudgel'],
-      'powder-dabbler': ['Firearms'],
+describe('background 2024 e argomento legato', () => {
+  it('nessun background 2024 concede competenze nelle armi', () => {
+    // Le armi da background erano di un'altra variante, rimossa dal fork:
+    // nei dati SRD 5.2.1 nessun background ne dichiara.
+    const conArmi = getBackgrounds('dnd2024')
+      .filter(b => (b.weaponProficiencies?.length ?? 0) > 0)
+      .map(b => b.id)
+    expect(conArmi).toEqual([])
+  })
+
+  it('una variante legata legge gli stessi background del 2024', () => {
+    for (const v of ['dnd5e', 'brancalonia', 'apocalisse'] as const) {
+      expect(getBackgrounds(v), v).toEqual(getBackgrounds('dnd2024'))
     }
-    for (const [id, armi] of Object.entries(atteso)) {
-      const b = bg.find(x => x.id === id)
-      expect(b, `background ${id}`).toBeDefined()
-      expect(b!.weaponProficiencies, `${id}: armi dal manuale`).toEqual(armi)
-    }
-    // E nessun altro ne ha: nel 2014 e nel 2024 i background non danno armi.
-    const conArmi = bg.filter(b => (b.weaponProficiencies?.length ?? 0) > 0).map(b => b.id)
-    expect(conArmi.sort()).toEqual(Object.keys(atteso).sort())
   })
 })

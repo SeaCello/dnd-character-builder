@@ -6,8 +6,9 @@ import { getBackgrounds } from '@/data'
 import type { Background } from '@/data/dnd5e/backgrounds'
 import { SKILLS } from '@/data/dnd5e/skills'
 import { getFeatsByCategory } from '@/data/dnd2024/feats'
-import { getDnd2024FeatDescription } from '@/data/dnd2024/feats-it'
+import { getDnd2024FeatDescription } from '@/data/dnd2024/feats-pt'
 import { testoPrivilegioBackground, type TestoSrd } from '@/data/srdText'
+import { getDescriptionPt } from '@/data/dnd2024/descriptions-pt'
 import { translateGameTerm } from '@/i18n/gameTerms'
 import type { AbilityKey } from '@/data/dnd5e/classes'
 import {
@@ -97,7 +98,7 @@ const testoPrivilegioIt = computed<TestoSrd>(() => {
   const bg = selectedBg.value
   if (!bg?.feature) return { stato: 'assente' }
   const featId = originFeatId(bg, getFeatsByCategory('origin'))
-  const daTalento = featId ? getDnd2024FeatDescription(featId, 'it', '') : ''
+  const daTalento = featId ? getDnd2024FeatDescription(featId, locale.value, '') : ''
   return testoPrivilegioBackground(
     characterStore.character.variant,
     bg.feature.name,
@@ -333,6 +334,7 @@ function selectBackground(bg: Background) {
     <!-- Background Details -->
     <div v-if="selectedBg" class="mt-6 bg-stone-800 border border-stone-700 rounded-lg p-6">
       <h3 class="text-xl font-bold text-amber-400 mb-3">{{ bgDisplayName(selectedBg) }}</h3>
+      <p class="text-stone-300 text-sm mb-4">{{ locale === 'pt' ? (getDescriptionPt(selectedBg.id) ?? selectedBg.description) : selectedBg.description }}</p>
       <div class="space-y-3 text-sm">
         <div>
           <h4 class="font-semibold text-stone-300">{{ t('background.skillProficiencies') }}</h4>

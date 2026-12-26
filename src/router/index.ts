@@ -4,37 +4,19 @@ const router = createRouter({
   history: createWebHistory('/dnd-character-builder/'),
   routes: [
     {
+      // Sem tela de seleção de sistema: abre direto no builder D&D 2024.
       path: '/',
       name: 'home',
-      component: () => import('@/views/HomeView.vue'),
-    },
-    {
-      path: '/builder',
-      name: 'builder',
       component: () => import('@/views/BuilderView.vue'),
     },
+    { path: '/builder', redirect: '/' },
     {
       path: '/characters',
       name: 'characters',
       component: () => import('@/views/CharacterListView.vue'),
     },
-    {
-      path: '/blog',
-      name: 'blog',
-      component: () => import('@/views/BlogListView.vue'),
-    },
-    {
-      path: '/blog/:slug',
-      name: 'blog-character',
-      component: () => import('@/views/BlogCharacterView.vue'),
-      beforeEnter: (to) => {
-        const slug = to.params.slug as string
-        if (!slug || !/^[a-z0-9-]+$/.test(slug) || slug.length > 100) {
-          return { name: 'blog' }
-        }
-        return true
-      },
-    },
+    { path: '/blog', redirect: '/' },
+    { path: '/blog/:slug', redirect: '/' },
     {
       path: '/privacy',
       name: 'privacy',
@@ -65,7 +47,7 @@ const router = createRouter({
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
-      component: () => import('@/views/HomeView.vue'),
+      redirect: '/',
     },
   ],
 })

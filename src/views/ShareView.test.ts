@@ -42,11 +42,7 @@ describe('apertura di un link di condivisione', () => {
 
   beforeEach(() => setActivePinia(createPinia()))
 
-  /**
-   * Impedisce il ritorno del difetto per cui la lista bianca delle varianti
-   * di ShareView si era fermata a tre: il link di un personaggio del 2024
-   * finiva sulla pagina d'errore invece che nel riepilogo.
-   */
+  /** Il link di un personaggio 2024 (l'unica variante) viene caricato. */
   for (const variant of GAME_VARIANTS) {
     it(`${variant}: il personaggio condiviso viene caricato`, async () => {
       const char = generateRandomCharacter(variant)
@@ -72,7 +68,7 @@ describe('apertura di un link di condivisione', () => {
     store.character.race = 'human'
     store.character.className = 'fighter'
 
-    const shared = generateRandomCharacter('dnd5e')
+    const shared = generateRandomCharacter('dnd2024')
     shared.name = 'Condiviso'
     const wrapper = await openShareLink(encodeCharacterToUrl(shared))
 
@@ -91,7 +87,7 @@ describe('apertura di un link di condivisione', () => {
     store.character.name = 'Mio'
     store.character.race = 'human'
 
-    const shared = generateRandomCharacter('dnd5e')
+    const shared = generateRandomCharacter('dnd2024')
     shared.name = 'Condiviso'
     const wrapper = await openShareLink(encodeCharacterToUrl(shared))
     await wrapper.findAll('[role="alertdialog"] button')[1]!.trigger('click')
@@ -102,10 +98,19 @@ describe('apertura di un link di condivisione', () => {
     expect(store.character.race).toBe('human')
   })
 
-  it('un link con una variante sconosciuta resta un errore', async () => {
-    const char = generateRandomCharacter('dnd5e')
-    const encoded = encodeCharacterToUrl({ ...char, variant: 'pathfinder' as never })
-    const wrapper = await openShareLink(encoded)
-    expect(wrapper.text()).toContain('share.error')
+  it('un link con una variante legata o sconosciuta viene ricondotto al 2024', async () => {
+    // Fork solo 2024: lo stato legato di un'altra variante si ricuce a
+    // dnd2024 invece di finire sulla pagina d'errore.
+    for (const variant of ['dnd5e', 'brancalonia', 'apocalisse', 'pathfinder']) {
+      setActivePinia(createPinia())
+      const char = generateRandomCharacter('dnd2024')
+      char.name = 'Condiviso'
+      const encoded = encodeCharacterToUrl({ ...char, variant: variant as never })
+      const wrapper = await openShareLink(encoded)
+      const store = useCharacterStore()
+      expect(store.character.variant, variant).toBe('dnd2024')
+      expect(store.character.name, variant).toBe('Condiviso')
+      expect(wrapper.text(), variant).not.toContain('share.error')
+    }
   })
 })

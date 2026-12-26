@@ -1,10 +1,8 @@
 import type { CharacterData, AbilityScores } from '@/stores/character'
 import { modifier, proficiencyBonus, formatModifier, spellSaveDC, spellAttackBonus, feetToMeters, computeArmorClass } from './calculations'
-import { apocalisseRules } from '@/data/apocalisse/rules'
-import { getBrancaloniaFeatById } from '@/data/brancalonia/feats'
 import { getDnd2024Feat } from '@/data/dnd2024/feats'
-import { getMoveSlots, getKnownMoveCount, getBrawlClassFeature, getBrawlAce } from '@/data/brancalonia/brawl'
 import { getSpells, getClasses, getSpellSlots, getMulticlassSpellSlots } from '@/data'
+import { unlockedGrantedSpells } from '@/data/dnd2024/grantedSpells'
 import { mezzaCompetenza } from '@/domain/competenze'
 import {
   classNamesIt, brancaloniaClassNamesIt, apocalisseClassNamesIt,
@@ -18,7 +16,7 @@ import {
  */
 function sheetLocale(variant: string, uiLocale: string): string {
   if (variant === 'brancalonia' || variant === 'apocalisse') return 'it'
-  return uiLocale === 'it' ? 'it' : 'en'
+  return uiLocale === 'pt' ? 'pt' : uiLocale === 'it' ? 'it' : 'en'
 }
 
 /** Capitalize a class ID for English display (e.g., "barbarian" → "Barbarian") */
@@ -139,7 +137,12 @@ function spellsByLevel(char: CharacterData): Map<number, string[]> {
   // Chi prepara gli incantesimi (chierico, druido, mago, paladino) li tiene in
   // `spellsPrepared`: leggendo solo `spellsKnown` la sua scheda usciva senza
   // un solo incantesimo.
-  const noti = [...new Set([...char.spellsKnown, ...char.spellsPrepared])]
+  const grantedIds = unlockedGrantedSpells({
+    level: char.level, race: char.race, subrace: char.subrace, className: char.className,
+    subclass: char.subclass, background: char.background, feat: char.feat,
+    classes: char.classes, spellChoices: char.spellChoices,
+  }).map(g => g.spellId)
+  const noti = [...new Set([...char.spellsKnown, ...char.spellsPrepared, ...grantedIds])]
   for (const id of noti) {
     const lv = pdfSpellLevel(id, char)
     const bucket = byLevel.get(lv)
@@ -336,40 +339,6 @@ export function getDnd5eFieldMapping(char: CharacterData, uiLocale = 'en'): Reco
     // Il background va tradotto come nel campo dedicato: qui finiva l'id
     // grezzo, e la scheda leggeva 'Background: acolyte'.
     if (bg) featureLines.push(`Background: ${translateGameTerm(bg, loc, 'background')}`)
-  }
-  if (char.variant === 'brancalonia') {
-    if (char.feat) {
-      const featObj = getBrancaloniaFeatById(char.feat)
-      if (featObj) featureLines.push(`Talento: ${featObj.nameOriginal}`)
-    }
-    if (char.className) {
-      featureLines.push(`Rissa - Slot mossa: ${getMoveSlots(char.level)}, Mosse: ${getKnownMoveCount(char.level)}`)
-      const brawlFeat = getBrawlClassFeature(char.className)
-      if (brawlFeat) featureLines.push(`Mossa di Classe: ${brawlFeat.nameOriginal}`)
-      const ace = char.level >= 6 ? getBrawlAce(char.className) : undefined
-      if (ace) featureLines.push(`Asso nella Manica: ${ace.nameOriginal}`)
-    }
-  }
-  if (char.variant === 'apocalisse') {
-    if (char.mark) {
-      const markObj = apocalisseRules.marks.find(m => m.id === char.mark)
-      if (markObj) {
-        featureLines.push(`Marchio: ${markObj.nameOriginal}`)
-        if (char.markSpirit) {
-          const spirit = markObj.spirits.find(s => s.id === char.markSpirit)
-          if (spirit) featureLines.push(`Spirito: ${spirit.nameOriginal}`)
-        }
-      }
-    }
-    if (char.virtue) {
-      const virtueObj = apocalisseRules.virtues.find(v => v.id === char.virtue)
-      if (virtueObj) featureLines.push(`Virtù: ${virtueObj.nameOriginal}`)
-    }
-    if (char.sin) {
-      const sinObj = apocalisseRules.sins.find(s => s.id === char.sin)
-      if (sinObj) featureLines.push(`Peccato: ${sinObj.nameOriginal}`)
-    }
-    featureLines.push(`Umanità: ${char.humanity}`)
   }
   fields['Features and Traits'] = featureLines.join('\n')
   fields['PersonalityTraits '] = char.personalityTraits
@@ -638,25 +607,7 @@ export function getApocalisseFieldMapping(char: CharacterData): Record<string, s
   f['dadi-vita'] = `${char.level}d${char.hitDie}`
   f['dadi-vita-totale'] = String(char.level)
 
-  // ── Marchio, Virtù e Peccato: il cuore dell'ambientazione ──
-  const marchio = char.mark ? apocalisseRules.marks.find(m => m.id === char.mark) : undefined
-  const spirito = marchio && char.markSpirit
-    ? marchio.spirits.find(s => s.id === char.markSpirit)
-    : undefined
-  // La barra sotto l'etichetta MARCHIO è larga 68 pt: "Marchio della Bestia —
-  // Spirito della Desolazione" ci sborda da entrambi i lati. L'etichetta
-  // stampata dice già MARCHIO e SPIRITO, quindi qui restano i soli nomi.
-  const senzaPrefisso = (s: string | undefined) =>
-    (s ?? '').replace(/^(?:Marchio|Spirito)\s+(?:della|degli|dei|dell[’']|del|di)\s*/i, '')
-  // Separatore stretto: col trattino lungo la coppia più lunga ("Signore —
-  // Desolazione") supera comunque la barra.
-  f['marchio'] = [senzaPrefisso(marchio?.nameOriginal), senzaPrefisso(spirito?.nameOriginal)]
-    .filter(Boolean).join(' · ')
-  f['virtu'] = apocalisseRules.virtues.find(v => v.id === char.virtue)?.nameOriginal ?? ''
-  f['peccato'] = apocalisseRules.sins.find(s => s.id === char.sin)?.nameOriginal ?? ''
-  const dado = apocalisseRules.markDiceProgression
-    .find(d => char.level >= d.levelRange[0] && char.level <= d.levelRange[1])
-  f['dadi-marchio'] = dado?.die ?? ''
+  f['marchio'] = ''; f['virtu'] = ''; f['peccato'] = ''; f['dadi-marchio'] = ''
 
   // ── Armi: la scheda ne stampa tre ──
   for (let i = 0; i < 3; i++) {

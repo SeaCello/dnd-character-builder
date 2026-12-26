@@ -11,7 +11,7 @@ const open = ref(false)
 const menuId = `lang-switcher-menu-${useId()}`
 
 const languages = [
-  { code: 'it', label: 'Italiano', flag: 'IT' },
+  { code: 'pt', label: 'Português', flag: 'PT' },
   { code: 'en', label: 'English', flag: 'EN' },
 ]
 
@@ -30,7 +30,7 @@ function setItemEl(el: unknown, index: number) {
 
 async function focusItem(index: number) {
   const n = languages.length
-  // Le frecce girano in tondo: da EN in giù si torna a IT, come in un select.
+  // Le frecce girano in tondo: da EN in giù si torna a PT, come in un select.
   activeIndex.value = ((index % n) + n) % n
   await nextTick()
   itemEls.value[activeIndex.value]?.focus()

@@ -38,7 +38,7 @@ const apoMarks = computed(() => apoRules.value?.marks ?? [])
 const apoVirtues = computed(() => apoRules.value?.virtues ?? [])
 const apoSins = computed(() => apoRules.value?.sins ?? [])
 
-const selectedMark = computed(() => apoMarks.value.find(m => m.id === characterStore.character.mark))
+const selectedMark = computed(() => apoMarks.value.find((m: any) => m.id === characterStore.character.mark))
 const markSpirits = computed(() => selectedMark.value?.spirits ?? [])
 
 // Display helpers for Apocalisse (Italian nameOriginal when locale is IT)
@@ -259,12 +259,12 @@ function updateLevel() {
           <select id="apo-virtue" v-model="characterStore.character.virtue"
             class="bsc-select bg-stone-800 border-stone-700 rounded-lg text-stone-200 focus:border-amber-500 focus:outline-none">
             <option value="">{{ t('details.selectVirtue') }}</option>
-            <option v-for="v in apoVirtues" :key="v.id" :value="v.id">
+            <option v-for="v in (apoVirtues as any[])" :key="v.id" :value="v.id">
               {{ displayName(v) }}
             </option>
           </select>
           <p v-if="characterStore.character.virtue" class="bsc-field-hint text-xs">
-            {{ apoVirtues.find(v => v.id === characterStore.character.virtue)?.description }}
+            {{ apoVirtues.find((v: any) => v.id === characterStore.character.virtue)?.description }}
           </p>
         </div>
 
@@ -274,12 +274,12 @@ function updateLevel() {
           <select id="apo-sin" v-model="characterStore.character.sin"
             class="bsc-select bg-stone-800 border-stone-700 rounded-lg text-stone-200 focus:border-amber-500 focus:outline-none">
             <option value="">{{ t('details.selectSin') }}</option>
-            <option v-for="s in apoSins" :key="s.id" :value="s.id">
+            <option v-for="s in (apoSins as any[])" :key="s.id" :value="s.id">
               {{ displayName(s) }}
             </option>
           </select>
           <p v-if="characterStore.character.sin" class="bsc-field-hint text-xs">
-            {{ apoSins.find(s => s.id === characterStore.character.sin)?.benefit }}
+            {{ apoSins.find((s: any) => s.id === characterStore.character.sin)?.benefit }}
           </p>
         </div>
 

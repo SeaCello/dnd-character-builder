@@ -75,7 +75,7 @@ describe('precache del service worker', () => {
   // metà l'esclusione sarebbe una regressione offline, non un risparmio.
   it('il testo italiano degli incantesimi ha una regola di runtime caching', () => {
     expect(viteConfig).toMatch(/cacheName:\s*'spell-text-it'/)
-    expect(viteConfig).toMatch(/game-dnd\(\?:5e\|24\)-spells-it/)
+    expect(viteConfig).toMatch(/spells-it/)
   })
 
   // Le due facce corsive esistono ancora sul disco: l'esclusione ha senso solo

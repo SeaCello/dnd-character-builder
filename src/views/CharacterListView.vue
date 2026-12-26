@@ -41,8 +41,8 @@ const totalCount = computed(() => characterStore.savedCharacters.length)
 
 function editCharacter(id: string) {
   characterStore.loadCharacter(id)
-  appStore.setStep(8)
-  router.push('/builder')
+  appStore.setStep(7)
+  router.push('/')
 }
 
 // La cancellazione era immediata: un clic sbagliato bruciava una scheda che

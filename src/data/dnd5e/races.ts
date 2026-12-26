@@ -5,6 +5,8 @@ export type Size = 'Small' | 'Medium'
 export interface Subrace {
   id: string
   name: string
+  /** Testo mostrato sulla card di scelta della sottorazza/lignaggio, se c'è. */
+  description?: string
   abilityBonuses: Partial<AbilityScores>
   traits: string[]
 }

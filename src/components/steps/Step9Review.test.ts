@@ -3,23 +3,22 @@ import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { setActivePinia, createPinia } from 'pinia'
 import { useCharacterStore } from '@/stores/character'
-import type { GameVariant } from '@/stores/app'
 import { getClasses, preloadVariantData } from '@/data'
 import Step9Review from './Step9Review.vue'
 
 const i18n = createI18n({
   legacy: false,
-  locale: 'it',
-  fallbackLocale: 'it',
-  messages: { it: {} },
+  locale: 'pt',
+  fallbackLocale: 'pt',
+  messages: { pt: {} },
   missingWarn: false,
   fallbackWarn: false,
 })
 
-function mountReview(variant: GameVariant, classId: string, subclassId: string, level: number) {
+function mountReview(classId: string, subclassId: string, level: number) {
   const store = useCharacterStore()
   store.resetCharacter()
-  store.character.variant = variant
+  store.character.variant = 'dnd2024'
   store.character.className = classId
   store.character.level = level
   store.syncClassAndLevel()
@@ -35,7 +34,7 @@ function mountReview(variant: GameVariant, classId: string, subclassId: string, 
 describe('Step9Review', () => {
   beforeAll(async () => {
     setActivePinia(createPinia())
-    await Promise.all((['dnd5e', 'dnd2024', 'brancalonia', 'apocalisse'] as const).map(v => preloadVariantData(v)))
+    await preloadVariantData('dnd2024')
   })
 
   beforeEach(() => {
@@ -43,27 +42,26 @@ describe('Step9Review', () => {
   })
 
   /**
-   * Impedisce il ritorno del difetto per cui il riepilogo mostrava il nome
-   * della sottoclasse così come sta nei dati — 'Way of the Open Hand' in D&D,
-   * la forma composta 'Matador (Mattatore)' in Brancalonia e Apocalisse —
-   * mentre il selettore del passo 3 la mostrava già tradotta.
+   * Impedisce o retorno do defeito em que o resumo mostrava o nome da
+   * subclasse como está nos dados ('Evoker'), enquanto o seletor do passo 3
+   * já mostrava traduzido. Interface PT, só subclasses do SRD 5.2.1.
    */
-  it('mostra la sottoclasse in italiano, come il passo 3', () => {
-    const cases: [GameVariant, string, string, string, number][] = [
-      ['dnd5e', 'monk', 'open-hand', 'Via della Mano Aperta', 3],
-      ['dnd2024', 'wizard', 'evoker', 'Invocatore', 3],
-      ['brancalonia', 'ranger', 'mattatore', 'Mattatore', 3],
-      ['apocalisse', 'barbarian', 'path-of-the-horseman', 'Cammino del Martirio', 3],
+  it('mostra a subclasse em português, como o passo 3', () => {
+    const cases: [string, string, string, number][] = [
+      ['monk', 'warrior-of-the-open-hand', 'Guerreiro da Mão Aberta', 3],
+      ['wizard', 'evoker', 'Evocador', 3],
+      ['fighter', 'champion', 'Campeão', 3],
+      ['bard', 'college-of-lore', 'Colégio do Conhecimento', 3],
     ]
-    for (const [variant, classId, subclassId, expected, level] of cases) {
+    for (const [classId, subclassId, expected, level] of cases) {
       setActivePinia(createPinia())
-      const wrapper = mountReview(variant, classId, subclassId, level)
-      expect(wrapper.text(), `${variant}/${subclassId}`).toContain(expected)
-      // E niente più il dato grezzo dei file di gioco
-      const raw = getClasses(variant).find(c => c.id === classId)!
+      const wrapper = mountReview(classId, subclassId, level)
+      expect(wrapper.text(), subclassId).toContain(expected)
+      // E nada do nome cru dos arquivos de jogo
+      const raw = getClasses('dnd2024').find(c => c.id === classId)!
         .subclasses.find(s => s.id === subclassId)!.name
       if (raw !== expected) {
-        expect(wrapper.text(), `${variant}/${subclassId}: nome grezzo`).not.toContain(raw)
+        expect(wrapper.text(), `${subclassId}: nome cru`).not.toContain(raw)
       }
     }
   })
@@ -74,7 +72,7 @@ describe('Step9Review', () => {
    * ne aggiunge uno ricopiando la vecchia ricetta di utility, qui si vede.
    */
   it('usa .bsc-stat per i riquadri di combattimento e caratteristiche', () => {
-    const wrapper = mountReview('dnd5e', 'fighter', 'champion', 3)
+    const wrapper = mountReview('fighter', 'champion', 3)
     const stats = wrapper.findAll('.bsc-stat')
     expect(stats).toHaveLength(12)
     for (const box of stats) {
@@ -91,7 +89,7 @@ describe('Step9Review', () => {
    * colore dei danni: il modificatore è oro da sempre e l'oro resta.
    */
   it('tiene il modificatore in oro, non nel rosso del design system', () => {
-    const wrapper = mountReview('dnd5e', 'fighter', 'champion', 3)
+    const wrapper = mountReview('fighter', 'champion', 3)
     const mods = wrapper.findAll('.bsc-stat__mod')
     expect(mods).toHaveLength(6)
     for (const mod of mods) {
@@ -104,9 +102,11 @@ describe('Step9Review', () => {
    * il prodotto vero era l'unica parte senza la voce del marchio.
    */
   it('dà ai titoli la voce tipografica del marchio', () => {
-    const wrapper = mountReview('brancalonia', 'ranger', 'mattatore', 6)
+    const wrapper = mountReview('ranger', 'hunter', 6)
     expect(wrapper.get('#review-heading').classes()).toContain('font-gothic')
-    for (const h of wrapper.findAll('h3, h4')) {
+    // Só os títulos de seção (h3): os h4 são rótulos menores dentro da
+    // seção de magias (concedidas/truques/conhecidas), sem a voz do marchio.
+    for (const h of wrapper.findAll('h3')) {
       expect(h.classes()).toContain('font-gothic')
     }
   })

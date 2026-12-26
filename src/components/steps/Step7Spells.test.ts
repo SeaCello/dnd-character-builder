@@ -191,14 +191,6 @@ describe('passo incantesimi', () => {
   // manuale prepara gli incantesimi) usciva con la tabella «conosciuti» del
   // 2014, e la lista arrivava dagli incantesimi del 2014.
   describe('il passo segue la variante scelta', () => {
-    it('il bardo del 2014 conosce gli incantesimi e mostra il suo numero', async () => {
-      const mounted = await mountStep({ className: 'bard', ability: 'cha', level: 5 })
-      wrapper = mounted.wrapper
-      const heading = mounted.wrapper.get('#spells-known-heading').text()
-      expect(heading).toContain('spells.knownSpells')
-      // Tabella del bardo 2014: 8 incantesimi conosciuti al 5° livello.
-      expect(heading).toContain('/8')
-    })
 
     it('il bardo del 2024 prepara gli incantesimi, non li conosce', async () => {
       const mounted = await mountStep({ variant: 'dnd2024', className: 'bard', ability: 'cha', level: 5 })

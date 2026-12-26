@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useCharacterStore } from '@/stores/character'
 import { getClasses, getFeatureName } from '@/data'
 import { testoPrivilegio, type TestoSrd } from '@/data/srdText'
+import { getDescriptionPt } from '@/data/dnd2024/descriptions-pt'
 import type { CharacterClass, Subclass } from '@/data/dnd5e/classes'
 import { SKILLS } from '@/data/dnd5e/skills'
 import { useGameTerms } from '@/composables/useGameTerms'
@@ -367,9 +368,9 @@ function selectMulticlassSubclass(classId: string, subclassId: string) {
   characterStore.setSubclass(subclassId, classId)
 }
 
-// Multiclass: only D&D 5e, only if primary class is selected
+// Multiclass (SRD 5.2.1): only if primary class is selected
 const canMulticlass = computed(() =>
-  variant.value === 'dnd5e' && !!characterStore.character.className
+  !!characterStore.character.className
 )
 
 const multiclassOptions = computed(() => {
@@ -405,7 +406,10 @@ function removeSecondaryClass(clsId: string) {
 // In italiano mostriamo il testo dei manuali italiani: quelli di Brancalonia
 // e Apocalisse per i contenuti propri, l'SRD 5.2.1 italiano come autorità
 // terminologica per i privilegi delle classi base di D&D.
-function classBlurb(cls: { id: string; blurb?: string }): string | undefined {
+function classBlurb(cls: { id: string; blurb?: string; description?: string }): string | undefined {
+  // O blurb dos dados é italiano; em PT/EN vale a descrição no idioma.
+  if (locale.value === 'pt') return getDescriptionPt(cls.id) ?? cls.description
+  if (locale.value === 'en') return cls.description
   return cls.blurb ?? getClassBlurb(characterStore.character.variant, cls.id)
 }
 

@@ -5,10 +5,10 @@ import { useCharacterStore } from '@/stores/character'
 import { useAppStore } from '@/stores/app'
 import { getRaces } from '@/data'
 import { testoTratto, type TestoSrd } from '@/data/srdText'
-import { getAvailableFeats } from '@/data/brancalonia/feats'
-import { getDnd2024FeatDescription } from '@/data/dnd2024/feats-it'
+import { getDnd2024FeatDescription } from '@/data/dnd2024/feats-pt'
 import { translateGameTerm } from '@/i18n/gameTerms'
 import { getFeatsByCategory } from '@/data/dnd2024/feats'
+import { getDescriptionPt } from '@/data/dnd2024/descriptions-pt'
 import type { Race } from '@/data/dnd5e/races'
 import type { AbilityScores } from '@/stores/character'
 import { formatModifier, feetToMeters } from '@/utils/calculations'
@@ -71,7 +71,7 @@ const availableFeats = computed(() => {
       benefits: [] as string[],
     }))
   }
-  return getAvailableFeats([selectedRace.value?.id ?? '', selectedSubrace.value].filter(Boolean))
+  return []
 })
 function selectFeat(id: string) {
   characterStore.character.feat = characterStore.character.feat === id ? '' : id
@@ -155,7 +155,7 @@ function applyRace(race: Race, subraceId: string) {
     }
   })
   characterStore.setRacialBonuses(bonuses, { keepTotals: appStore.transcribing })
-  characterStore.character.speed = race.speed
+  characterStore.character.speed = subraceId === 'wood-elf' ? 35 : race.speed // Wood Elf: Speed 35 ft (SRD 5.2.1)
   characterStore.character.languages = [...race.languages]
 }
 
@@ -198,14 +198,19 @@ function bonusString(bonuses: Record<string, number>): string {
       >
         <h3 class="font-bold text-amber-400">{{ gt.raceName(race.name) }}</h3>
         <p class="text-xs text-stone-400 mt-1">{{ bonusString(race.abilityBonuses) }}</p>
-        <p class="text-xs text-stone-500 mt-1">{{ t('race.speed') }}: {{ feetToMeters(race.speed) }}m &bull; {{ race.size }}</p>
-        <p v-if="race.blurb" class="text-xs text-stone-400/90 mt-2 leading-snug">{{ race.blurb }}</p>
+        <p class="text-xs text-stone-500 mt-1">{{ t('race.speed') }}: {{ feetToMeters(race.speed) }}m &bull; {{ gt.size(race.size) }}</p>
+        <p class="text-xs text-stone-400/90 mt-2 leading-snug">{{ locale === 'pt' ? (getDescriptionPt(race.id) ?? race.description) : race.description }}</p>
       </button>
     </div>
 
     <!-- Race Details -->
     <div v-if="selectedRace" class="mt-6 bg-stone-800 border border-stone-700 rounded-lg p-6">
       <h3 class="text-xl font-bold text-amber-400 mb-3">{{ gt.raceName(selectedRace.name) }}</h3>
+      <p class="text-stone-300 text-sm mb-4">{{ locale === 'pt' ? (getDescriptionPt(selectedRace.id) ?? selectedRace.description) : selectedRace.description }}</p>
+      <p v-if="selectedSubraceObj?.description" class="text-stone-300 text-sm mb-4">
+        <strong class="text-amber-300">{{ gt.subraceName(selectedSubraceObj.name) }}:</strong>
+        {{ locale === 'pt' ? (getDescriptionPt(selectedSubraceObj.id) ?? selectedSubraceObj.description) : selectedSubraceObj.description }}
+      </p>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
         <div>
@@ -218,7 +223,7 @@ function bonusString(bonuses: Record<string, number>): string {
         </div>
         <div>
           <h4 class="font-semibold text-stone-300 mb-1">{{ t('race.size') }}</h4>
-          <p class="text-stone-400">{{ selectedRace.size }}</p>
+          <p class="text-stone-400">{{ gt.size(selectedRace.size) }}</p>
         </div>
         <div>
           <h4 class="font-semibold text-stone-300 mb-1">{{ t('race.languages') }}</h4>

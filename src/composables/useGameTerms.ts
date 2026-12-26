@@ -43,7 +43,7 @@ export function useGameTerms() {
 
   /**
    * Translate a class name. For variant-specific names (Brancalonia/Apocalisse),
-   * pass the variant to get the correct Italian name.
+   * pass the variant to get the correct variant-specific name.
    * Accepts both English names ("Barbarian") and class IDs ("barbarian").
    * @param name - English class name or class ID
    * @param variant - Game variant for variant-specific overrides
@@ -53,7 +53,7 @@ export function useGameTerms() {
   }
 
   /**
-   * Translate a race name to Italian.
+   * Translate a race/species name to the current locale.
    * @param name - English race name (e.g., "Dwarf", "Gifted")
    */
   function raceName(name: string): string {
@@ -61,7 +61,7 @@ export function useGameTerms() {
   }
 
   /**
-   * Translate a subrace name to Italian.
+   * Translate a subrace/lineage name to the current locale.
    * @param name - English subrace name (e.g., "Hill Dwarf", "Child of the Old World")
    */
   function subraceName(name: string): string {
@@ -69,7 +69,7 @@ export function useGameTerms() {
   }
 
   /**
-   * Translate a skill name to Italian.
+   * Translate a skill name to the current locale.
    * @param name - English skill name (e.g., "Acrobatics", "Stealth")
    */
   function skill(name: string): string {
@@ -77,7 +77,7 @@ export function useGameTerms() {
   }
 
   /**
-   * Translate an armor/weapon proficiency label to Italian.
+   * Translate an armor/weapon proficiency label to the current locale.
    * @param name - English proficiency label (e.g., "light", "martial", "shields")
    */
   function proficiency(name: string): string {
@@ -85,7 +85,7 @@ export function useGameTerms() {
   }
 
   /**
-   * Translate a class feature name to Italian.
+   * Translate a class feature or feat name to the current locale.
    * @param name - English feature name (e.g., "Rage", "Sneak Attack")
    */
   function feature(name: string): string {
@@ -93,7 +93,7 @@ export function useGameTerms() {
   }
 
   /**
-   * Translate a racial trait to Italian.
+   * Translate a species trait to the current locale.
    * Accepts kebab-case IDs (D&D 5e/Brancalonia) or full sentences (Apocalisse).
    * @param name - Trait string exactly as defined in race data
    */
@@ -102,7 +102,7 @@ export function useGameTerms() {
   }
 
   /**
-   * Translate a language name to Italian.
+   * Translate a language name to the current locale.
    * @param name - English language name (e.g., "Common", "Elvish")
    */
   function language(name: string): string {
@@ -110,7 +110,7 @@ export function useGameTerms() {
   }
 
   /**
-   * Translate a subclass name to Italian.
+   * Translate a subclass name to the current locale.
    * @param name - Subclass ID (e.g., "berserker", "school-of-evocation")
    */
   function subclassName(name: string): string {
@@ -118,7 +118,7 @@ export function useGameTerms() {
   }
 
   /**
-   * Translate an equipment item name to Italian.
+   * Translate an equipment item name to the current locale.
    * @param name - Equipment item string (e.g., "Longsword", "Explorer's Pack")
    */
   function equipment(name: string): string {
@@ -126,7 +126,7 @@ export function useGameTerms() {
   }
 
   /**
-   * Translate a creature size to Italian.
+   * Translate a creature size to the current locale.
    * @param name - English size as stored in the race data (e.g., "Medium")
    */
   function size(name: string): string {

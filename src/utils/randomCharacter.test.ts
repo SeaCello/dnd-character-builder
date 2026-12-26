@@ -75,7 +75,7 @@ describe('generatore casuale', () => {
   it('gli incantatori veri continuano a ricevere i propri incantesimi', () => {
     let casters = 0
     for (let i = 0; i < 400 && casters < 5; i++) {
-      const c = generateRandomCharacter('dnd5e')
+      const c = generateRandomCharacter('dnd2024')
       if (c.className !== 'wizard' && c.className !== 'cleric') continue
       casters++
       expect(c.spellcastingClass, c.className).toBe(c.className)
@@ -87,11 +87,8 @@ describe('generatore casuale', () => {
 
 /**
  * `Background.languages` dice soltanto QUANTI linguaggi concede il background.
- * Dove il manuale li NOMINA — «Linguaggi: Baccaglio» — il numero da solo non
- * basta: il generatore ne sorteggiava altrettanti a caso fra tutti quelli della
- * variante, e un adepto del Credo poteva finire a parlare Petroglifico.
- * Questi test pinnano i nomi letti dai manuali e il fatto che il generatore li
- * assegni davvero.
+ * Dove il manuale li NOMINA, il numero da solo non basta: il generatore deve
+ * assegnare proprio quei nomi, non sorteggiarne altri.
  */
 describe('quel che il generatore non assegnava', () => {
   beforeAll(async () => {
@@ -108,8 +105,8 @@ describe('quel che il generatore non assegnava', () => {
   it('un ladro o un bardo sorteggiati hanno le abilità raddoppiate che spettano', () => {
     let visti = 0
     for (let i = 0; i < 600 && visti < 12; i++) {
-      const c = generateRandomCharacter('dnd5e')
-      const soglia = c.className === 'rogue' ? 1 : c.className === 'bard' ? 3 : 0
+      const c = generateRandomCharacter('dnd2024')
+      const soglia = c.className === 'rogue' ? 1 : c.className === 'bard' ? 2 : 0
       if (!soglia || c.level < soglia) continue
       visti++
       const chi = `${c.className} liv.${c.level}`
@@ -124,27 +121,13 @@ describe('quel che il generatore non assegnava', () => {
 
   it('chi non ha il privilegio non raddoppia niente', () => {
     for (let i = 0; i < 300; i++) {
-      const c = generateRandomCharacter('dnd5e')
-      if (c.className === 'rogue' || c.className === 'bard') continue
+      const c = generateRandomCharacter('dnd2024')
+      // 2024: além de ladro e bardo, ranger (Deft Explorer) e mago (Scholar)
+      if (['rogue', 'bard', 'ranger', 'wizard'].includes(c.className)) continue
       expect(c.skillExpertise, `${c.className} liv.${c.level}`).toEqual([])
     }
   })
 
-  /**
-   * Stessa storia per le competenze che un privilegio concede d'ufficio: il
-   * Guappo usciva dal generatore con «Competenze Bonus» in elenco e Intimidire
-   * scritto come chi non è competente.
-   */
-  it('il Guappo sorteggiato è competente in Intimidire', () => {
-    let visti = 0
-    for (let i = 0; i < 1500 && visti < 5; i++) {
-      const c = generateRandomCharacter('brancalonia')
-      if (c.subclass !== 'guappo') continue
-      visti++
-      expect(c.skillProficiencies, `guappo liv.${c.level}`).toContain('intimidation')
-    }
-    expect(visti, 'nessun guappo sorteggiato in 1500 tiri').toBeGreaterThan(0)
-  })
 })
 
 describe('linguaggi nominati dal background', () => {
@@ -202,28 +185,3 @@ describe('linguaggi nominati dal background', () => {
   }
 })
 
-describe('la competenza che un privilegio fa scegliere', () => {
-  beforeAll(async () => {
-    setActivePinia(createPinia())
-    for (const v of GAME_VARIANTS) await preloadVariantData(v)
-  })
-
-  /**
-   * Il Guerriero Formidabile di Apocalisse fa scegliere una competenza fra
-   * quattro. Il generatore non sceglieva: il privilegio finiva in elenco e
-   * l'abilità restava quella di chi non è competente.
-   */
-  it("il Furioso sorteggiato ne ha una delle quattro", () => {
-    const CANDIDATE = ['athletics', 'intimidation', 'survival', 'history']
-    let visti = 0
-    for (let i = 0; i < 2000 && visti < 5; i++) {
-      const c = generateRandomCharacter('apocalisse')
-      if (c.subclass !== 'furioso' || c.level < 3) continue
-      visti++
-      const chi = `furioso liv.${c.level}`
-      const sue = CANDIDATE.filter(s => c.skillProficiencies.includes(s))
-      expect(sue.length, `${chi}: nessuna delle quattro`).toBeGreaterThanOrEqual(1)
-    }
-    expect(visti, 'nessun furioso in 2000 tiri').toBeGreaterThan(0)
-  })
-})

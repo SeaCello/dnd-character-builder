@@ -3,11 +3,12 @@ import { annotaCondizioni, formeDelNome } from './condizioni'
 import type { Condition } from '@/data/dnd5e/conditions'
 
 const CONDIZIONI: Condition[] = [
-  { id: 'frightened', name: 'Frightened', nameIt: 'Spaventato', descriptionIt: null },
-  { id: 'prone', name: 'Prone', nameIt: 'Prono', descriptionIt: null },
-  { id: 'invisible', name: 'Invisible', nameIt: 'Invisibile', descriptionIt: 'testo' },
-  { id: 'unconscious', name: 'Unconscious', nameIt: 'Privo di sensi', descriptionIt: 'testo' },
-  { id: 'charmed', name: 'Charmed', nameIt: 'Affascinato', descriptionIt: 'testo' },
+  { id: 'frightened', name: 'Frightened', nameIt: 'Spaventato', namePt: 'Assustado', descriptionIt: null },
+  { id: 'prone', name: 'Prone', nameIt: 'Prono', namePt: 'Caído', descriptionIt: null },
+  { id: 'invisible', name: 'Invisible', nameIt: 'Invisibile', namePt: 'Invisível', descriptionIt: 'testo' },
+  { id: 'unconscious', name: 'Unconscious', nameIt: 'Privo di sensi', namePt: 'Inconsciente', descriptionIt: 'testo' },
+  { id: 'charmed', name: 'Charmed', nameIt: 'Affascinato', namePt: 'Enfeitiçado', descriptionIt: 'testo' },
+  { id: 'exhaustion', name: 'Exhaustion', nameIt: 'Indebolimento', namePt: 'Exaustão', descriptionIt: 'testo' },
 ]
 
 /** Solo i pezzi agganciati a una condizione. */
@@ -27,6 +28,13 @@ describe('forme del nome', () => {
 
   it('in inglese cerca la parola così com\'è', () => {
     expect(formeDelNome('Frightened', 'en')).toBe('Frightened')
+  })
+
+  it('flette gli aggettivi portoghesi in genere e numero', () => {
+    expect(formeDelNome('Assustado', 'pt')).toBe('Assustad[oa]s?')
+    expect(formeDelNome('Inconsciente', 'pt')).toBe('Inconscientes?')
+    expect(formeDelNome('Invisível', 'pt')).toBe('Invisív(?:el|eis)')
+    expect(formeDelNome('Exaustão', 'pt')).toBe('Exaust(?:ão|ões)')
   })
 })
 
@@ -62,6 +70,35 @@ describe('condizioni citate in un testo', () => {
   it('in inglese non usa i nomi italiani (e viceversa)', () => {
     expect(agganci(annotaCondizioni('è spaventato', CONDIZIONI, 'en'))).toEqual([])
     expect(agganci(annotaCondizioni('is frightened', CONDIZIONI, 'it'))).toEqual([])
+  })
+
+  it('em português anota o nome PT, inclusive flexionado', () => {
+    const s = annotaCondizioni(
+      'A criatura está assustada, as outras caídas e invisíveis, com 2 níveis de exaustão.',
+      CONDIZIONI, 'pt')
+    expect(agganci(s)).toEqual([
+      ['frightened', 'assustada'],
+      ['prone', 'caídas'],
+      ['invisible', 'invisíveis'],
+      ['exhaustion', 'exaustão'],
+    ])
+    expect(s.map(x => x.testo).join(''))
+      .toBe('A criatura está assustada, as outras caídas e invisíveis, com 2 níveis de exaustão.')
+  })
+
+  it('em português o nome inglês continua anotado, o italiano não', () => {
+    // Textos PT do fork ainda citam condições em inglês: o botão tem de abrir.
+    const s = annotaCondizioni('O alvo fica Charmed e depois enfeitiçado.', CONDIZIONI, 'pt')
+    expect(agganci(s)).toEqual([['charmed', 'Charmed'], ['charmed', 'enfeitiçado']])
+    expect(agganci(annotaCondizioni('è spaventato', CONDIZIONI, 'pt'))).toEqual([])
+    // E fora do PT o nome português não vaza para EN/IT.
+    expect(agganci(annotaCondizioni('está assustado', CONDIZIONI, 'en'))).toEqual([])
+    expect(agganci(annotaCondizioni('está assustado', CONDIZIONI, 'it'))).toEqual([])
+  })
+
+  it('em português não parte palavra maior que contém o nome', () => {
+    const s = annotaCondizioni('Invisibilidade não é ficar invisível.', CONDIZIONI, 'pt')
+    expect(agganci(s)).toEqual([['invisible', 'invisível']])
   })
 
   it('senza citazioni torna un solo pezzo, e senza dati non tocca il testo', () => {

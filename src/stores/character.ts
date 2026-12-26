@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import type { GameVariant } from './app'
-import { GAME_VARIANTS } from './app'
 import { modifier, proficiencyBonus, hpPerLevel, totalHp, computeArmorClass, armorIdFromName } from '@/utils/calculations'
 import { getMaxLevel, getClasses, getRaces, getBackgrounds } from '@/data'
+import type { SpellChoices } from '@/data/dnd2024/grantedSpells'
 import { competenzeConcesse, raddoppiConcessi } from '@/domain/competenze'
 
 export interface AbilityScores {
@@ -145,6 +145,8 @@ export interface CharacterData {
    */
   spellsKnownLimit?: number
   spellsPrepared: string[]
+  /** Escolhas de magias concedidas (espécie, Magic Initiate, terra, ordem). */
+  spellChoices?: SpellChoices
   hitDie: number
   maxHp: number
   currentHp: number
@@ -185,7 +187,7 @@ export interface CharacterData {
 function createEmptyCharacter(): CharacterData {
   return {
     id: crypto.randomUUID(),
-    variant: 'dnd5e',
+    variant: 'dnd2024',
     name: '',
     playerName: '',
     race: '',
@@ -231,6 +233,7 @@ function createEmptyCharacter(): CharacterData {
     spellsKnown: [],
     spellsKnownLimit: 0,
     spellsPrepared: [],
+    spellChoices: {},
     hitDie: 8,
     maxHp: 0,
     currentHp: 0,
@@ -570,6 +573,9 @@ export function syncDerivedFields(c: CharacterData): void {
 }
 
 export function migrateCharacter(c: CharacterData) {
+  // Fork só 2024: qualquer variante salva/importada vira dnd2024.
+  c.variant = 'dnd2024'
+  if (!c.spellChoices || typeof c.spellChoices !== 'object') c.spellChoices = {}
   if ((c as any).sessionNotes === undefined) (c as any).sessionNotes = ''
   if (!Array.isArray((c as any).classes)) (c as any).classes = []
   if (typeof (c as any).spellsKnownLimit !== 'number') (c as any).spellsKnownLimit = 0
@@ -771,7 +777,7 @@ export const useCharacterStore = defineStore('character', () => {
    */
   function addMulticlass(classId: string) {
     const char = character.value
-    if (char.variant !== 'dnd5e') return
+    if (char.variant !== 'dnd2024') return
 
     const allClasses = getClasses(char.variant)
     const newCls = allClasses.find(c => c.id === classId)
@@ -1056,10 +1062,9 @@ export const useCharacterStore = defineStore('character', () => {
     const warnings: string[] = []
     const errors: string[] = []
 
-    // Validate variant
-    if (!raw.variant || !(GAME_VARIANTS as readonly string[]).includes(raw.variant as string)) {
-      errors.push('MISSING_VARIANT')
-    }
+    // Fork só 2024: variante ausente ou de outro sistema é coagida.
+    if (raw.variant !== 'dnd2024') warnings.push('VARIANT_COERCED_TO_2024')
+    raw.variant = 'dnd2024'
 
     // Validate required string fields
     const requiredStrings: (keyof CharacterData)[] = ['race', 'className']

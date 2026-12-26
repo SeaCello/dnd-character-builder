@@ -101,6 +101,7 @@ export const dnd2024FeatureDescriptionsIt: Record<string, string> = {
     'Come azione bonus, ogni creatura a scelta del barbaro in un\'emanazione del raggio di 9 metri deve superare un tiro salvezza su Saggezza, con CD pari a 8 più il modificatore di Forza e il bonus di competenza, o restare spaventata per 1 minuto, ripetendo il tiro alla fine di ogni suo turno. Serve un riposo lungo per riusarlo, oppure la spesa di un utilizzo dell\'ira.',
 
   // ═══ Bardo ════════════════════════════════════════════════════════
+  'jack-of-all-trades': 'Puoi aggiungere metà del tuo bonus di competenza (arrotondata per difetto) a qualsiasi prova di caratteristica che utilizzi una competenza in un\'abilità che non possiedi e che non utilizzi già il tuo bonus di competenza.',
   'bardic-inspiration':
     'Come azione bonus, il bardo ispira un\'altra creatura entro 18 metri che sia in grado di vederlo o sentirlo, conferendole un dado di Ispirazione bardica (d6). Entro l\'ora successiva, quando fallisce una prova con d20, quella creatura può tirare il dado e sommarne il risultato. Gli utilizzi sono pari al modificatore di Carisma del bardo e si recuperano con un riposo lungo; il dado diventa d8 al 5° livello, d10 al 10° e d12 al 15°.',
   'bard-subclass-d':

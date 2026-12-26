@@ -7,9 +7,12 @@ import type { SpellcastingMode } from '@/data'
 import type { CasterType } from '@/data/dnd5e/classes'
 import { useGameTerms } from '@/composables/useGameTerms'
 import { ensureSpellTextsIt, getSpellTextIt } from '@/data/spells-it'
+import { dnd2024SpellDescriptionsPt, traduzirCampoMagiaPt } from '@/data/dnd2024/spells-pt'
 import type { Spell } from '@/data/dnd5e/spells'
 import { rollDice } from '@/utils/diceRoller'
 import VariantPromo from '@/components/shared/VariantPromo.vue'
+import { grantedSpellsFor, eligibleSpellLists } from '@/data/dnd2024/grantedSpells'
+import type { GrantedSpell, MagicInitiateChoice } from '@/data/dnd2024/grantedSpells'
 
 const { t, locale } = useI18n()
 const characterStore = useCharacterStore()
@@ -45,6 +48,75 @@ const allClasses = computed(() => { void dataReady.value; return getClasses(char
 const isMulticlass = computed(() => (characterStore.character.classes ?? []).length >= 2)
 
 // For multiclass, check if ANY class is a caster
+const granted = computed<GrantedSpell[]>(() => {
+  void dataReady.value
+  const c = characterStore.character
+  return grantedSpellsFor({
+    level: c.level, race: c.race, subrace: c.subrace, className: c.className,
+    subclass: c.subclass, background: c.background, feat: c.feat,
+    classes: c.classes, spellChoices: c.spellChoices,
+  })
+})
+const grantedUnlocked = computed(() => granted.value.filter(g => g.unlocked))
+const grantedFuture = computed(() => granted.value.filter(g => !g.unlocked))
+const grantedIds = computed(() => new Set(grantedUnlocked.value.map(g => g.spellId).filter(Boolean)))
+function spellById(id: string) { return allSpells.value.find(sp => sp.id === id) }
+function originLabel(g: GrantedSpell): string {
+  const key = { class: 'spells.originClass', subclass: 'spells.originSubclass', species: 'spells.originSpecies', background: 'spells.originBackground', feat: 'spells.originFeat', choice: 'spells.originChoice' }[g.origin]
+  return t(key)
+}
+const choices = computed(() => {
+  const c = characterStore.character
+  if (!c.spellChoices) c.spellChoices = {}
+  return c.spellChoices
+})
+const needsSpeciesAbility = computed(() => granted.value.some(g => g.origin === 'species'))
+const isLandDruid = computed(() => characterStore.character.subclass === 'circle-of-the-land')
+const orderOptions = computed(() => {
+  const cls = characterStore.character.className
+  if (cls === 'cleric') return ['protector', 'thaumaturge']
+  if (cls === 'druid') return ['magician', 'warden']
+  return []
+})
+const miInstances = computed(() => {
+  const c = characterStore.character
+  const out: { source: 'background' | 'versatile'; fixedList?: string }[] = []
+  if (c.background === 'acolyte') out.push({ source: 'background', fixedList: 'cleric' })
+  if (c.background === 'sage') out.push({ source: 'background', fixedList: 'wizard' })
+  if (c.race === 'human' && c.feat === 'magic-initiate') out.push({ source: 'versatile' })
+  return out
+})
+function miChoice(source: 'background' | 'versatile', fixedList?: string): MagicInitiateChoice {
+  if (!choices.value.magicInitiate) choices.value.magicInitiate = []
+  let found = choices.value.magicInitiate.find(m => m.source === source)
+  if (!found) {
+    found = { source, list: (fixedList as MagicInitiateChoice['list']) ?? 'wizard', cantrips: [], spell: '', ability: 'wis' }
+    choices.value.magicInitiate.push(found)
+  }
+  if (fixedList) found.list = fixedList as MagicInitiateChoice['list']
+  return found
+}
+function miSpells(list: string, level: number) {
+  return allSpells.value.filter(sp => sp.level === level && sp.classes.includes(list))
+}
+function toggleMiCantrip(source: 'background' | 'versatile', fixedList: string | undefined, id: string) {
+  const m = miChoice(source, fixedList)
+  const i = m.cantrips.indexOf(id)
+  if (i >= 0) m.cantrips.splice(i, 1)
+  else if (m.cantrips.length < 2) m.cantrips.push(id)
+}
+const isLoreBard = computed(() =>
+  characterStore.character.subclass === 'college-of-lore' && characterStore.character.level >= 6)
+function toggleDiscovery(id: string) {
+  if (!choices.value.magicalDiscoveries) choices.value.magicalDiscoveries = []
+  const arr = choices.value.magicalDiscoveries
+  const i = arr.indexOf(id)
+  if (i >= 0) arr.splice(i, 1)
+  else if (arr.length < 2) arr.push(id)
+}
+const discoveryPool = computed(() => allSpells.value.filter(sp =>
+  sp.level <= maxSpellLevel.value && ['cleric', 'druid', 'wizard'].some(c => sp.classes.includes(c))))
+
 const isCaster = computed(() => {
   if (isMulticlass.value) {
     return characterStore.character.classes.some(entry => {
@@ -52,7 +124,7 @@ const isCaster = computed(() => {
       return !!cls?.spellcasting
     })
   }
-  return !!characterStore.character.spellcastingAbility
+  return !!characterStore.character.spellcastingAbility || grantedUnlocked.value.length > 0
 })
 
 const casterClassEntries = computed(() =>
@@ -173,13 +245,11 @@ const spellsFull = computed(() => {
 const searchQuery = ref('')
 const filterLevel = ref<number | null>(null)
 
-const casterClassIds = computed(() => {
-  if (isMulticlass.value) return characterStore.character.classes.map(c => c.classId)
-  return [characterStore.character.className]
-})
 
 const availableSpells = computed(() => {
-  const classIds = casterClassIds.value
+  const c = characterStore.character
+  const entries = isMulticlass.value ? c.classes : [{ classId: c.className, level: c.level }]
+  const classIds = entries.flatMap(e => eligibleSpellLists(e.classId, e.level))
   return allSpells.value.filter(spell => {
     if (!classIds.some(cls => spell.classes.includes(cls))) return false
     if (searchQuery.value) {
@@ -241,12 +311,14 @@ function resetToClassDefault() {
 }
 
 function toggleCantrip(spellId: string) {
+  if (grantedIds.value.has(spellId)) return
   const idx = characterStore.character.cantrips.indexOf(spellId)
   if (idx >= 0) characterStore.character.cantrips.splice(idx, 1)
   else if (characterStore.character.cantrips.length < maxCantrips.value) characterStore.character.cantrips.push(spellId)
 }
 
 function toggleSpell(spellId: string) {
+  if (grantedIds.value.has(spellId)) return
   const idx = characterStore.character.spellsKnown.indexOf(spellId)
   if (idx >= 0) characterStore.character.spellsKnown.splice(idx, 1)
   else if (!spellsFull.value) characterStore.character.spellsKnown.push(spellId)
@@ -266,6 +338,10 @@ const detailOpener = ref<HTMLElement | null>(null)
  * *Hex*, che stanno nel Player's Handbook e non nell'SRD; gli incantesimi di
  * Brancalonia e Apocalisse, la cui descrizione è già italiana nei loro dati.
  */
+function campoMagia(valor: string): string {
+  return locale.value === 'pt' ? traduzirCampoMagiaPt(valor) : valor
+}
+
 const detailText = computed<{ corpo: string; aLivelliSuperiori?: string; it: boolean }>(() => {
   const spell = selectedSpellDetail.value
   if (!spell) return { corpo: '', it: false }
@@ -273,6 +349,10 @@ const detailText = computed<{ corpo: string; aLivelliSuperiori?: string; it: boo
   if (locale.value === 'it') {
     const testo = getSpellTextIt(characterStore.character.variant, spell.id)
     if (testo) return { corpo: testo.testo, aLivelliSuperiori: testo.aLivelliSuperiori, it: true }
+  }
+  if (locale.value === 'pt') {
+    const textoPt = dnd2024SpellDescriptionsPt[spell.id]
+    if (textoPt) return { corpo: textoPt, it: false }
   }
   return { corpo: spell.description, it: false }
 })
@@ -333,6 +413,90 @@ function onDetailKeydown(e: KeyboardEvent) {
 <template>
   <section aria-labelledby="spells-heading">
     <h2 id="spells-heading" class="text-2xl font-bold text-amber-500 mb-6">{{ t('spells.title') }}</h2>
+
+    <div v-if="granted.length" class="bg-stone-800 border border-sky-800 rounded-lg p-4 mb-4">
+      <h3 class="text-sm font-semibold text-sky-300 mb-2">{{ t('spells.grantedTitle') }}</h3>
+      <ul class="space-y-1 text-sm">
+        <li v-for="g in grantedUnlocked" :key="g.spellId + g.origin + g.originId" class="flex flex-wrap gap-2 items-center text-stone-200">
+          <span aria-hidden="true">🔒</span>
+          <span class="font-medium">{{ g.spellId ? gt.spell(spellById(g.spellId)?.name ?? g.spellId) : t('spells.magicInitiateTitle') }}</span>
+          <span class="text-xs text-stone-400">{{ originLabel(g) }} · {{ g.originId }}</span>
+          <span v-if="g.freeCasts" class="text-xs text-sky-300">{{ t('spells.freeCasts', { count: g.freeCasts }) }}</span>
+          <span v-if="g.ability" class="text-xs text-stone-500">{{ g.ability.toUpperCase() }}</span>
+          <span v-if="g.pendingChoice" class="text-xs text-amber-400">{{ t('spells.grantedLocked') }}</span>
+        </li>
+        <li v-for="g in grantedFuture" :key="'f' + g.spellId + g.originId" class="flex flex-wrap gap-2 items-center text-stone-500">
+          <span class="font-medium">{{ gt.spell(spellById(g.spellId)?.name ?? g.spellId) }}</span>
+          <span class="text-xs">{{ originLabel(g) }} · {{ t('spells.grantedFuture', { level: g.unlockLevel }) }}</span>
+        </li>
+      </ul>
+      <div class="flex flex-wrap gap-3 mt-3 text-sm">
+        <label v-if="needsSpeciesAbility" class="flex items-center gap-2 text-stone-300">
+          {{ t('spells.speciesAbility') }}
+          <select v-model="choices.speciesAbility" class="bg-stone-700 rounded px-2 py-1" :aria-label="t('spells.speciesAbility')">
+            <option value="int">INT</option><option value="wis">WIS</option><option value="cha">CHA</option>
+          </select>
+        </label>
+        <label v-if="isLandDruid" class="flex items-center gap-2 text-stone-300">
+          {{ t('spells.landType') }}
+          <select v-model="choices.landType" class="bg-stone-700 rounded px-2 py-1" :aria-label="t('spells.landType')">
+            <option value="arid">Arid</option><option value="polar">Polar</option>
+            <option value="temperate">Temperate</option><option value="tropical">Tropical</option>
+          </select>
+        </label>
+        <label v-if="orderOptions.length" class="flex items-center gap-2 text-stone-300">
+          {{ t('spells.orderCantrip') }}
+          <select v-model="choices.orderChoice" class="bg-stone-700 rounded px-2 py-1" :aria-label="t('spells.orderCantrip')">
+            <option value="">—</option>
+            <option v-for="o in orderOptions" :key="o" :value="o">{{ o }}</option>
+          </select>
+          <select v-if="choices.orderChoice === 'thaumaturge' || choices.orderChoice === 'magician'"
+            v-model="choices.orderCantrip" class="bg-stone-700 rounded px-2 py-1" :aria-label="t('spells.cantrips')">
+            <option value="">—</option>
+            <option v-for="sp in miSpells(characterStore.character.className, 0)" :key="sp.id" :value="sp.id">{{ gt.spell(sp.name) }}</option>
+          </select>
+        </label>
+      </div>
+      <div v-for="inst in miInstances" :key="inst.source" class="mt-3 border-t border-stone-700 pt-3">
+        <h4 class="text-sm font-semibold text-stone-200">{{ t('spells.magicInitiateTitle') }} ({{ inst.source }})</h4>
+        <div class="flex flex-wrap gap-3 mt-2 text-sm">
+          <label class="flex items-center gap-2 text-stone-300">
+            <select :value="miChoice(inst.source, inst.fixedList).list" :disabled="!!inst.fixedList"
+              @change="miChoice(inst.source, inst.fixedList).list = ($event.target as HTMLSelectElement).value as MagicInitiateChoice['list']"
+              class="bg-stone-700 rounded px-2 py-1" aria-label="Magic Initiate list">
+              <option value="cleric">Cleric</option><option value="druid">Druid</option><option value="wizard">Wizard</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-2 text-stone-300">
+            <select v-model="miChoice(inst.source, inst.fixedList).ability" class="bg-stone-700 rounded px-2 py-1" :aria-label="t('spells.speciesAbility')">
+              <option value="int">INT</option><option value="wis">WIS</option><option value="cha">CHA</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-2 text-stone-300">
+            <select v-model="miChoice(inst.source, inst.fixedList).spell" class="bg-stone-700 rounded px-2 py-1" :aria-label="t('spells.level', { level: 1 })">
+              <option value="">—</option>
+              <option v-for="sp in miSpells(miChoice(inst.source, inst.fixedList).list, 1)" :key="sp.id" :value="sp.id">{{ gt.spell(sp.name) }}</option>
+            </select>
+          </label>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-2">
+          <button v-for="sp in miSpells(miChoice(inst.source, inst.fixedList).list, 0)" :key="sp.id" type="button"
+            @click="toggleMiCantrip(inst.source, inst.fixedList, sp.id)"
+            class="px-2 py-1 rounded text-xs cursor-pointer"
+            :class="miChoice(inst.source, inst.fixedList).cantrips.includes(sp.id) ? 'bg-sky-600 text-white' : 'bg-stone-700 text-stone-300'"
+            :aria-pressed="miChoice(inst.source, inst.fixedList).cantrips.includes(sp.id)">{{ gt.spell(sp.name) }}</button>
+        </div>
+      </div>
+      <div v-if="isLoreBard" class="mt-3 border-t border-stone-700 pt-3">
+        <h4 class="text-sm font-semibold text-stone-200">Magical Discoveries ({{ (choices.magicalDiscoveries ?? []).length }}/2)</h4>
+        <div class="flex flex-wrap gap-2 mt-2 max-h-40 overflow-y-auto">
+          <button v-for="sp in discoveryPool" :key="sp.id" type="button" @click="toggleDiscovery(sp.id)"
+            class="px-2 py-1 rounded text-xs cursor-pointer"
+            :class="(choices.magicalDiscoveries ?? []).includes(sp.id) ? 'bg-sky-600 text-white' : 'bg-stone-700 text-stone-300'"
+            :aria-pressed="(choices.magicalDiscoveries ?? []).includes(sp.id)">{{ gt.spell(sp.name) }} ({{ sp.level }})</button>
+        </div>
+      </div>
+    </div>
 
     <div v-if="!isCaster" class="text-center py-12 text-stone-500" role="status">
       <p class="text-lg">{{ isMulticlass ? t('spells.notACasterMulticlass') : t('spells.notACaster') }}</p>
@@ -477,7 +641,7 @@ function onDetailKeydown(e: KeyboardEvent) {
                   class="ml-2 px-1.5 py-0.5 text-[10px] uppercase tracking-wide rounded bg-amber-900/40 text-amber-300 border border-amber-800"
                 >{{ t('spells.ritual') }}</span>
               </span>
-              <span class="text-xs text-stone-500">{{ spell.castingTime }}</span>
+              <span class="text-xs text-stone-500">{{ campoMagia(spell.castingTime) }}</span>
             </button>
             <button
               type="button"
@@ -513,10 +677,10 @@ function onDetailKeydown(e: KeyboardEvent) {
                  e senza il parametro stampava l'etichetta monca. -->
             <p><strong>{{ t('common.level') }}:</strong> {{ selectedSpellDetail.level === 0 ? t('spells.cantrips') : selectedSpellDetail.level }}</p>
             <p><strong>{{ t('spells.school') }}:</strong> {{ gt.school(selectedSpellDetail.school) }}</p>
-            <p><strong>{{ t('spells.castingTime') }}:</strong> {{ selectedSpellDetail.castingTime }}</p>
-            <p><strong>{{ t('spells.range') }}:</strong> {{ selectedSpellDetail.range }}</p>
+            <p><strong>{{ t('spells.castingTime') }}:</strong> {{ campoMagia(selectedSpellDetail.castingTime) }}</p>
+            <p><strong>{{ t('spells.range') }}:</strong> {{ campoMagia(selectedSpellDetail.range) }}</p>
             <p><strong>{{ t('spells.components') }}:</strong> {{ selectedSpellDetail.components }}</p>
-            <p><strong>{{ t('spells.duration') }}:</strong> {{ selectedSpellDetail.duration }}</p>
+            <p><strong>{{ t('spells.duration') }}:</strong> {{ campoMagia(selectedSpellDetail.duration) }}</p>
             <!--
               whitespace-pre-line e non <p> spezzati: i ritorni a capo del
               testo SRD separano i capoversi, ma in 48 incantesimi su 653

@@ -1,3 +1,61 @@
+# D&D Character Builder — Fork SRD 5.5e (D&D 2024)
+
+Fork do [D&D Character Builder do Brainstorm Club](https://github.com/Brainstorm-Club/dnd-character-builder)
+(licença MIT), reduzido a **um único sistema: D&D 2024 (5.5e), somente conteúdo do
+SRD 5.2.1**. Sem tela de seleção de sistema: a página inicial abre direto no builder.
+
+## O que mudou neste fork
+
+- **Só D&D 2024 / SRD 5.2.1.** As variantes 2014, Brancalonia e Apocalisse saíram da
+  interface e do bundle. Links antigos (`/builder`, `/blog`) e personagens salvos ou
+  importados de outra variante são coagidos para 2024 em vez de quebrar.
+- **Magias concedidas** (`src/data/dnd2024/grantedSpells.ts`): magias sempre
+  preparadas/conhecidas por classe, subclasse, espécie/linhagem, antecedente e
+  talento aparecem travadas na etapa de magias, fora da contagem de preparadas, com
+  origem, usos gratuitos por descanso longo e prévia dos desbloqueios futuros
+  (ex.: Wood Elf Ranger nível 1 já tem Druidcraft + Hunter's Mark com 2 usos;
+  Longstrider no 3 e Pass without Trace no 5 aparecem como futuros). Inclui
+  Magic Initiate (antecedente e Human Versatile), Circle of the Land por terra,
+  Divine/Primal Order, Magical Discoveries e Magical Secrets expandindo listas.
+  A ficha final e o PDF mostram as concedidas com a origem.
+- **Inglês e português.** EN do SRD 5.2.1; PT com a terminologia da tradução
+  brasileira do SRD 5.1 onde ela existe, adaptada onde a regra 2024 mudou.
+  Termos criados para regras de 2024 sem tradução consagrada estão em
+  `GLOSSARIO-PT.md`.
+- **Descrições completas nos dois idiomas**: espécies e linhagens (incl.
+  Wood Elf), classes e subclasses, antecedentes, talentos, traços de
+  espécie, propriedades de maestria e as descrições de todas as magias da
+  lista 2024. Na interface em português nada cai para o inglês; a paridade
+  é coberta por testes (`src/data/dnd2024/descriptions-pt.test.ts`).
+
+## Créditos e licenças
+
+- Código original: Brainstorm Club / fullo, licença MIT (ver `LICENSE`).
+- Este work inclui material do System Reference Document 5.2.1 ("SRD 5.2.1") de
+  Wizards of the Coast LLC, disponível em https://www.dndbeyond.com/srd. O SRD 5.2.1
+  é licenciado sob a licença Creative Commons Atribuição 4.0 Internacional,
+  disponível em https://creativecommons.org/licenses/by/4.0/legalcode.
+  Declaração de atribuição também na página de Créditos do site.
+- Nenhum conteúdo fora do SRD é distribuído neste fork.
+
+## Rodar e publicar
+
+```bash
+npm install
+git submodule update --init   # design system
+npm run dev                   # http://localhost:5173/dnd-character-builder/
+npm test
+npm run build                 # gera docs/
+```
+
+Publicação no GitHub Pages: servir a pasta `docs/` gerada pelo build. O `base`
+atual é `/dnd-character-builder/` (vite.config.ts e router); se o repositório
+tiver outro nome, ajuste os dois para `/<nome-do-repo>/` antes do build.
+
+---
+
+## README original do projeto
+
 # D&D Character Builder
 
 A free, open-source character builder for **D&D 5th Edition**, **Brancalonia**, and **Apocalisse**. Runs entirely in your browser — no server, no account, no tracking.

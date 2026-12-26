@@ -21,6 +21,7 @@
 
 import { getFeatureDescription, getTraitDescription } from './index'
 import { SRD_IT_DESCRIPTIONS } from './srd-it-descriptions'
+import { getDescriptionPt } from './dnd2024/descriptions-pt'
 import type { GameVariant } from '@/stores/app'
 
 export type TestoSrd =
@@ -70,10 +71,20 @@ function italiano(variant: GameVariant, id: string): string {
   return SRD_IT_DESCRIPTIONS[edizione(variant)][id] ?? ''
 }
 
-function esito(locale: string, testoIt: string, testoEn: string): TestoSrd {
+function esito(locale: string, testoIt: string, testoEn: string, testoPt = ''): TestoSrd {
+  if (locale === 'pt') {
+    if (testoPt) return { stato: 'presente', testo: testoPt }
+    return testoEn ? { stato: 'soloInglese', testo: testoEn } : ASSENTE
+  }
   if (locale !== 'it') return testoEn ? { stato: 'presente', testo: testoEn } : ASSENTE
   if (testoIt) return { stato: 'presente', testo: testoIt }
   return testoEn ? { stato: 'soloInglese', testo: testoEn } : ASSENTE
+}
+
+/** O texto em português de uma característica, subclasse ou classe. */
+function portoghese(variant: GameVariant, id: string): string {
+  if (!id) return ''
+  return getFeatureDescription(variant, id, 'pt', '') || (getDescriptionPt(id) ?? '')
 }
 
 /**
@@ -86,7 +97,7 @@ export function testoPrivilegio(
   locale: string,
   testoEn: string,
 ): TestoSrd {
-  return esito(locale, italiano(variant, featureId), testoEn.trim())
+  return esito(locale, italiano(variant, featureId), testoEn.trim(), portoghese(variant, featureId))
 }
 
 /**
@@ -101,6 +112,11 @@ export function testoTratto(
 ): TestoSrd {
   if (!traitId) return ASSENTE
   const testoEn = getTraitDescription(variant, traitId, 'en').trim()
+  if (locale === 'pt') {
+    const testoPt = getTraitDescription(variant, traitId, 'pt').trim()
+    if (testoPt) return { stato: 'presente', testo: testoPt }
+    return testoEn ? { stato: 'soloInglese', testo: testoEn } : ASSENTE
+  }
   if (locale !== 'it') return esito(locale, '', testoEn)
 
   const aMano = italiano(variant, traitId)
@@ -133,5 +149,10 @@ export function testoPrivilegioBackground(
   testoItGiaRisolto = '',
 ): TestoSrd {
   const id = slugPrivilegioBackground(featureName)
-  return esito(locale, italiano(variant, id) || testoItGiaRisolto.trim(), testoEn.trim())
+  return esito(
+    locale,
+    italiano(variant, id) || testoItGiaRisolto.trim(),
+    testoEn.trim(),
+    portoghese(variant, id) || testoItGiaRisolto.trim(),
+  )
 }

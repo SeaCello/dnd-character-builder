@@ -22,8 +22,8 @@ describe('barra dei passi', () => {
 
   it('chiede conferma prima di scartare un personaggio non salvato', async () => {
     const store = useCharacterStore()
-    store.character.variant = 'brancalonia'
-    store.character.race = 'morgant'
+    store.character.variant = 'dnd2024'
+    store.character.race = 'dwarf'
     store.character.className = 'barbarian'
 
     const wrapper = mount(StepNavigation, { global: { plugins: [i18n] } })
@@ -33,7 +33,7 @@ describe('barra dei passi', () => {
     // primo clic: avverte e non tocca nulla
     expect(wrapper.find('[role="alertdialog"]').exists()).toBe(true)
     expect(push).not.toHaveBeenCalled()
-    expect(store.character.race).toBe('morgant')
+    expect(store.character.race).toBe('dwarf')
 
     // conferma: scarta e va in home
     const confirm = wrapper.findAll('[role="alertdialog"] button')[0]!
@@ -51,7 +51,7 @@ describe('barra dei passi', () => {
   it('chiede conferma anche a personaggio appena iniziato', async () => {
     const store = useCharacterStore()
     const app = useAppStore()
-    store.character.variant = 'brancalonia'
+    store.character.variant = 'dnd2024'
     store.character.abilityScores.str = 17
     store.character.level = 4
     app.setStep(1)
@@ -68,7 +68,7 @@ describe('barra dei passi', () => {
 
   it('chiede conferma anche se il personaggio è già salvato', async () => {
     const store = useCharacterStore()
-    store.character.variant = 'dnd5e'
+    store.character.variant = 'dnd2024'
     store.character.race = 'human'
     store.character.name = 'Test'
     store.savedCharacters.push({ ...store.character })
@@ -83,7 +83,7 @@ describe('barra dei passi', () => {
 
   it('annullando la conferma non si perde niente', async () => {
     const store = useCharacterStore()
-    store.character.variant = 'dnd5e'
+    store.character.variant = 'dnd2024'
     store.character.race = 'human'
 
     const wrapper = mount(StepNavigation, { global: { plugins: [i18n] } })
@@ -105,26 +105,27 @@ describe('barra dei passi', () => {
   it('al rientro riporta il passo al primo non completato', () => {
     const store = useCharacterStore()
     const app = useAppStore()
-    store.character.variant = 'dnd5e'
-    app.setStep(8)
+    store.character.variant = 'dnd2024'
+    app.setStep(7)
 
     mount(StepNavigation, { global: { plugins: [i18n] } })
 
-    expect(app.currentStep).toBe(2)
+    // Senza specie si torna al passo Specie (indice 1, su 8 passi)
+    expect(app.currentStep).toBe(1)
   })
 
   it('al rientro lascia stare un passo che il personaggio si è guadagnato', () => {
     const store = useCharacterStore()
     const app = useAppStore()
-    store.character.variant = 'dnd5e'
+    store.character.variant = 'dnd2024'
     store.character.race = 'human'
     store.character.className = 'fighter'
     store.character.background = 'soldier'
-    app.setStep(8)
+    app.setStep(7)
 
     mount(StepNavigation, { global: { plugins: [i18n] } })
 
-    expect(app.currentStep).toBe(8)
+    expect(app.currentStep).toBe(7)
   })
 
   /**
@@ -154,11 +155,11 @@ describe('barra dei passi', () => {
     expect(labels[4]!.classes()).toContain('hidden')
   })
 
-  it('il passo Variante riporta alla home e azzera il personaggio', async () => {
+  it('il primo passo riporta alla home e azzera il personaggio', async () => {
     const store = useCharacterStore()
     const app = useAppStore()
-    store.character.variant = 'brancalonia'
-    store.character.race = 'morgant'
+    store.character.variant = 'dnd2024'
+    store.character.race = 'dwarf'
     store.character.className = 'barbarian'
     store.character.level = 5
     store.character.spellsKnown = ['3-fireball']
@@ -170,8 +171,8 @@ describe('barra dei passi', () => {
     await wrapper.findAll('[role="alertdialog"] button')[0]!.trigger('click')
     await wrapper.vm.$nextTick()
 
-    // Restando nel wizard, riscegliere la stessa variante non azzerava nulla:
-    // razza, classe e incantesimi sopravvivevano al "ricominciare".
+    // Ricominciare azzera davvero: specie, classe e incantesimi non
+    // sopravvivono al ritorno alla home.
     expect(push).toHaveBeenCalledWith('/')
     expect(store.character.race).toBe('')
     expect(store.character.className).toBe('')
@@ -183,7 +184,7 @@ describe('barra dei passi', () => {
   it('gli altri passi restano nel wizard', async () => {
     const store = useCharacterStore()
     const app = useAppStore()
-    store.character.variant = 'dnd5e'
+    store.character.variant = 'dnd2024'
     store.character.race = 'human'
 
     const wrapper = mount(StepNavigation, { global: { plugins: [i18n] } })

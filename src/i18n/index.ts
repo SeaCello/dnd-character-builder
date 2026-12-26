@@ -1,11 +1,12 @@
 // WSG 3.8: Lazy-load non-active locale — only import the detected language on startup
 import { createI18n } from 'vue-i18n'
 
-const detectedLocale = navigator.language.startsWith('it') ? 'it' : 'en'
+// Interface só em inglês e português: qualquer outro idioma cai no inglês.
+const detectedLocale = navigator.language.startsWith('pt') ? 'pt' : 'en'
 
 // Start loading the active locale immediately (non-blocking)
-const activeMessagesPromise = detectedLocale === 'it'
-  ? import('./locales/it.json').then(m => m.default)
+const activeMessagesPromise = detectedLocale === 'pt'
+  ? import('./locales/pt.json').then(m => m.default)
   : import('./locales/en.json').then(m => m.default)
 
 // Create i18n with empty messages — populated before app mount via initI18n()
@@ -36,9 +37,13 @@ export async function initI18n(): Promise<void> {
  */
 export async function loadLocale(locale: string): Promise<void> {
   if (i18n.global.availableLocales.includes(locale)) return
-  const messages = locale === 'it'
-    ? (await import('./locales/it.json')).default
-    : (await import('./locales/en.json')).default
+  // 'it' continua carregável (it.json não foi apagado), mas não é mais
+  // oferecido na interface: o seletor só mostra português e inglês.
+  const messages = locale === 'pt'
+    ? (await import('./locales/pt.json')).default
+    : locale === 'it'
+      ? (await import('./locales/it.json')).default
+      : (await import('./locales/en.json')).default
   i18n.global.setLocaleMessage(locale, messages)
 }
 

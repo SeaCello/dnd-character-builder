@@ -78,6 +78,7 @@ function acceptGdpr() {
           <span aria-hidden="true">·</span>
           <router-link to="/sci-report" class="hover:text-emerald-400 transition-colors" :title="t('footer.sciTitle')">{{ t('footer.sci') }}</router-link>
         </nav>
+        <p class="text-[11px] text-stone-500 max-w-3xl">{{ t('credits.srdAttribution') }}</p>
       </div>
     </footer>
 

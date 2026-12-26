@@ -193,7 +193,21 @@
     "slots": "slots",
     "showDetail": "{name} details",
     "atHigherLevels": "At Higher Levels",
-    "srdCredit": "Italian text from the Wizards of the Coast SRD, CC-BY-4.0 —"
+    "srdCredit": "Italian text from the Wizards of the Coast SRD, CC-BY-4.0 —",
+    "grantedTitle": "Always prepared / granted spells",
+    "grantedLocked": "Always prepared — cannot be removed",
+    "grantedFuture": "Unlocks at level {level}",
+    "freeCasts": "{count} free cast(s) per Long Rest",
+    "originClass": "Granted by your class",
+    "originSubclass": "Granted by your subclass",
+    "originSpecies": "Granted by your species",
+    "originBackground": "Granted by your background",
+    "originFeat": "Granted by a feat",
+    "originChoice": "Your choice",
+    "speciesAbility": "Spellcasting ability for species spells",
+    "magicInitiateTitle": "Magic Initiate spells",
+    "landType": "Circle of the Land terrain",
+    "orderCantrip": "Order cantrip"
   },
   "details": {
     "title": "Character Details",
@@ -379,7 +393,8 @@
     "missing": "Blade Ward and Hex are in the Player's Handbook, not in SRD 5.1: the app shows their name and the short English description, with no full text. Brancalonia and Apocalisse spells are Acheron Games material and carry their own description in their data.",
     "moreTitle": "All sources",
     "more": "The full list of what the app ships and where it comes from is in DATA-SOURCES.md, in the repository.",
-    "moreLink": "See DATA-SOURCES.md"
+    "moreLink": "See DATA-SOURCES.md",
+    "srdAttribution": "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
   },
   "privacy": {
     "title": "Privacy Policy",

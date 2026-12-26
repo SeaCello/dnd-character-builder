@@ -12,6 +12,8 @@ const characterStore = useCharacterStore()
 
 // WSG 3.8: Preload data for current step when builder opens (for returning users past Step 1)
 onMounted(async () => {
+  characterStore.character.variant = 'dnd2024'
+  appStore.clampStepToProgress(characterStore.character)
   const variant = characterStore.character.variant
   if (variant) {
     await ensureStepData(variant, appStore.currentStep)
@@ -20,7 +22,6 @@ onMounted(async () => {
 
 // WSG 3.8: Defer loading of non-critical resources — lazy load wizard steps
 const steps = [
-  defineAsyncComponent(() => import('@/components/steps/Step1Variant.vue')),
   // Abilities come before race: the level chosen here decides which
   // subclasses the class step can offer.
   defineAsyncComponent(() => import('@/components/steps/Step4Abilities.vue')),
@@ -43,14 +44,9 @@ const isLoadingStep = ref(false)
 const isCurrentStepValid = computed((): boolean => {
   const char = characterStore.character
   switch (appStore.currentStep) {
-    case 0: return !!char.variant             // Variant selected
-    case 1: return true                       // Abilities and level always valid (defaults)
-    case 2: return !!char.race                // Race selected
-    case 3: return !!char.className           // Class selected
-    case 4: return !!char.background          // Background selected
-    case 5: return true                       // Equipment optional
-    case 6: return true                       // Spells optional (non-casters skip)
-    case 7: return true                       // Details optional
+    case 1: return !!char.race
+    case 2: return !!char.className
+    case 3: return !!char.background
     default: return true
   }
 })
@@ -58,9 +54,9 @@ const isCurrentStepValid = computed((): boolean => {
 /** Map step index to validation i18n key */
 function validationKey(step: number): string {
   switch (step) {
-    case 2: return 'validation.selectRace'
-    case 3: return 'validation.selectClass'
-    case 4: return 'validation.selectBackground'
+    case 1: return 'validation.selectRace'
+    case 2: return 'validation.selectClass'
+    case 3: return 'validation.selectBackground'
     default: return 'validation.completeStep'
   }
 }

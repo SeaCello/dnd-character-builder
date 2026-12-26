@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import {
   translateGameTerm,
   spellNamesIt,
+  spellNamesPt,
   subclassNamesIt,
   raceNamesIt,
   subraceNamesIt,
@@ -172,60 +173,6 @@ describe('nomi di gioco', () => {
 })
 
 /**
- * L'equipaggiamento dei background di Brancalonia è scritto per esteso nei dati
- * (`src/data/brancalonia/backgrounds.ts`) e non passa da nessuna tabella: le
- * voci distinte finivano sulla scheda italiana in inglese, in mezzo al resto
- * tradotto — «A pouch containing 15 sp» accanto a «Un abito comune».
- *
- * Le traduzioni vengono dai manuali italiani (Manuale di Ambientazione 2.6,
- * Macaronicon 2.2, L'Impero Randella Ancora 1.0), non tradotte a orecchio.
- */
-describe('equipaggiamento dei background di Brancalonia', () => {
-  beforeAll(async () => {
-    await preloadVariantData('brancalonia')
-  })
-
-  const voci = () => {
-    const tutte = getBackgrounds('brancalonia').flatMap(b => b.equipment ?? [])
-    return [...new Set(tutte)].sort()
-  }
-
-  // Erano 44 finché la dotazione divergeva dai manuali: il riallineamento di
-  // `backgrounds.ts` ha aggiunto le voci mancanti e separato calamaio e
-  // pennino, portandole a 52.
-  it('ne conta 52 distinte, come i manuali', () => {
-    expect(voci()).toHaveLength(52)
-  })
-
-  it('nessuna resta in inglese su una scheda italiana', () => {
-    const senzaTraduzione = voci().filter(v => translateGameTerm(v, 'it', 'equipment', 'brancalonia') === v)
-    expect(senzaTraduzione).toEqual([])
-  })
-
-  it('le traduzioni non sono l\'inglese ricopiato', () => {
-    for (const v of voci()) {
-      const it = translateGameTerm(v, 'it', 'equipment', 'brancalonia')
-      // "sp" è il denaro d'argento e in italiano si scrive "ma": trovarlo
-      // ancora significa che la voce è passata di là senza essere tradotta.
-      expect(it, v).not.toMatch(/\b(sp|pouch|clothes|A set of)\b/)
-    }
-  })
-
-  it('usa i termini di gioco del manuale, non calchi dall\'inglese', () => {
-    const t = (v: string) => translateGameTerm(v, 'it', 'equipment', 'brancalonia')
-    // Memorabilia è il Cimelio, non "memorabilia".
-    expect(t('A brawl trophy (roll an additional Memorabilia)')).toMatch(/Cimelio/)
-    // Le Dives non sono tuffi: sul manuale sono le locande (Bettole a glossario).
-    expect(t('A map listing all the Dives in your hometown')).toMatch(/locande/)
-    // Poppycock sono le minchiate, il mazzo di carte.
-    expect(t('A poppycock card deck or another game')).toMatch(/minchiate/)
-    // I santi hanno un nome italiano loro.
-    expect(t('A jewel dedicated to Saint Pathrick')).toMatch(/Santa Percorrenza/)
-    expect(t('A pendant of Saint Marauda')).toMatch(/Santa Predatoria/)
-  })
-})
-
-/**
  * Nel 2024 il talento sta sulla scheda accanto ai privilegi. Di sedici nomi
  * solo "Ability Score Improvement" era tradotto — perché serviva già come
  * privilegio di classe — e gli altri quindici uscivano in inglese.
@@ -246,5 +193,53 @@ describe('nomi dei talenti di D&D 2024', () => {
     expect(t('Grappler')).toBe('Lottatore')
     expect(t('Skilled')).toBe('Abile')
     expect(t('Boon of Truesight')).toBe('Dono della vista pura')
+  })
+})
+
+describe('nomes de jogo em português (pt-BR)', () => {
+  beforeAll(async () => {
+    await preloadVariantData('dnd2024')
+  })
+
+  it('toda magia do SRD 2024 tem nome em português', () => {
+    const missing = getSpells('dnd2024')
+      .map(sp => sp.name)
+      .filter(name => !spellNamesPt[name])
+    expect(missing).toEqual([])
+    expect(translateGameTerm('Fireball', 'pt', 'spell')).toBe('Bola de Fogo')
+    expect(translateGameTerm('Eldritch Blast', 'pt-BR', 'spell')).toBe('Rajada Mística')
+  })
+
+  it('classes, subclasses, espécies, linhagens e antecedentes do SRD traduzem', () => {
+    for (const cls of getClasses('dnd2024')) {
+      expect(translateGameTerm(cls.name, 'pt', 'class'), cls.id).not.toBe(cls.name)
+      expect(translateGameTerm(cls.id, 'pt', 'class'), cls.id).not.toBe(cls.id)
+      for (const sub of cls.subclasses) {
+        expect(translateGameTerm(sub.id, 'pt', 'subclass'), sub.id).not.toBe(sub.id)
+      }
+    }
+    for (const race of getRaces('dnd2024')) {
+      expect(translateGameTerm(race.id, 'pt', 'race'), race.id).not.toBe(race.id)
+      for (const sub of race.subraces ?? []) {
+        expect(translateGameTerm(sub.id, 'pt', 'subrace'), sub.id).not.toBe(sub.id)
+      }
+    }
+    for (const bg of getBackgrounds('dnd2024')) {
+      expect(translateGameTerm(bg.id, 'pt', 'background'), bg.id).not.toBe(bg.id)
+    }
+    expect(translateGameTerm('wood-elf', 'pt', 'subrace')).toBe('Elfo da Floresta')
+    expect(translateGameTerm('Ranger', 'pt', 'class')).toBe('Patrulheiro')
+  })
+
+  it('talentos, perícias e escolas traduzem', async () => {
+    const { dnd2024Feats } = await import('@/data/dnd2024/feats')
+    const missing = dnd2024Feats
+      .map(f => f.name)
+      .filter(n => translateGameTerm(n, 'pt', 'feature', 'dnd2024') === n)
+    expect(missing).toEqual([])
+    expect(translateGameTerm('Stealth', 'pt', 'skill')).toBe('Furtividade')
+    expect(translateGameTerm('sleight-of-hand', 'pt', 'skill')).toBe('Prestidigitação')
+    expect(translateGameTerm('Evocation', 'pt', 'school')).toBe('Evocação')
+    expect(translateGameTerm('cn', 'pt', 'alignment')).toBe('Caótico e Neutro')
   })
 })

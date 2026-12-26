@@ -40,7 +40,7 @@ describe('origine 2024 — quali caratteristiche offre il background', () => {
       .toEqual(['int', 'wis', 'cha'])
   })
 
-  it('non offre nulla per un background senza bonus (2014, Brancalonia, Apocalisse)', () => {
+  it('non offre nulla per un background senza i campi 2024 (scheda legata)', () => {
     expect(originAbilityOptions(bg({}))).toEqual([])
     expect(grantsOriginBonuses(bg({}))).toBe(false)
     expect(originAbilityOptions(null)).toEqual([])
@@ -174,9 +174,15 @@ describe('origine 2024 — sui dati veri dell\'SRD 5.2.1', () => {
     }
   })
 
-  it('nessun background del 2014 concede bonus di caratteristica', () => {
-    for (const b of getBackgrounds('dnd5e')) {
-      expect(grantsOriginBonuses(b)).toBe(false)
+  it('un argomento legato legge gli stessi background 2024, bonus compresi', () => {
+    // Stato salvato/importato di un'altra variante: coagito a dnd2024, quindi
+    // i background sono quelli SRD 5.2.1 e concedono i bonus d'origine.
+    for (const v of ['dnd5e', 'brancalonia', 'apocalisse'] as const) {
+      const backgrounds = getBackgrounds(v)
+      expect(backgrounds, v).toEqual(getBackgrounds('dnd2024'))
+      for (const b of backgrounds) {
+        expect(grantsOriginBonuses(b), `${v}/${b.id}`).toBe(true)
+      }
     }
   })
 })

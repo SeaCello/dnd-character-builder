@@ -6,9 +6,10 @@ import { ref } from 'vue'
  * `importJson` e di ShareView leggono da qui, così una quinta variante non
  * resta fuori da metà dell'app come era successo a 'dnd2024'.
  */
-export const GAME_VARIANTS = ['dnd5e', 'dnd2024', 'brancalonia', 'apocalisse'] as const
+export const GAME_VARIANTS = ['dnd2024'] as const
 
-export type GameVariant = typeof GAME_VARIANTS[number]
+/** União legada: estado salvo/importado de outra variante é coagido para dnd2024. */
+export type GameVariant = 'dnd2024' | 'dnd5e' | 'brancalonia' | 'apocalisse'
 export type ThemeMode = 'light' | 'dark' | 'auto'
 
 /**
@@ -17,7 +18,7 @@ export type ThemeMode = 'light' | 'dark' | 'auto'
  * Unica fonte di verità: BuilderView e StepNavigation leggono da qui.
  */
 export const STEP_KEYS = [
-  'variant', 'abilities', 'race', 'class', 'background',
+  'abilities', 'race', 'class', 'background',
   'equipment', 'spells', 'details', 'review',
 ] as const
 
@@ -39,15 +40,14 @@ export interface StepProgress {
  * l'avanzamento, questo governa il rientro dopo un ricaricamento.
  */
 export function furthestAllowedStep(c: StepProgress): number {
-  if (!c.variant) return 0
-  if (!c.race) return 2
-  if (!c.className) return 3
-  if (!c.background) return 4
+  if (!c.race) return 1
+  if (!c.className) return 2
+  if (!c.background) return 3
   return STEP_KEYS.length - 1
 }
 
 export const useAppStore = defineStore('app', () => {
-  const locale = ref<string>(navigator.language.startsWith('it') ? 'it' : 'en')
+  const locale = ref<string>(navigator.language.startsWith('pt') ? 'pt' : 'en')
   const currentStep = ref(0)
   const totalSteps = ref(STEP_KEYS.length)
   const theme = ref<ThemeMode>('auto')
@@ -114,5 +114,13 @@ export const useAppStore = defineStore('app', () => {
     // ritrovarsi il tiro di dadi al posto dei campi da riempire a metà
     // trascrizione sarebbe la stessa perdita di contesto.
     pick: ['locale', 'theme', 'currentStep', 'transcribing'],
+    // Locale salvo de versões antigas (ex.: 'it') não existe mais no seletor:
+    // cai para a detecção pt/en em vez de travar num idioma sem opção.
+    afterHydrate: (ctx) => {
+      if (!['pt', 'en'].includes(ctx.store.locale)) {
+        ctx.store.locale = navigator.language.startsWith('pt') ? 'pt' : 'en'
+      }
+      if (ctx.store.currentStep > STEP_KEYS.length - 1) ctx.store.currentStep = STEP_KEYS.length - 1
+    },
   },
 })

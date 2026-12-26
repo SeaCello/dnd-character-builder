@@ -256,14 +256,14 @@ export function generateRandomCharacter(variant: GameVariant, forcedLevel?: numb
   let apoMark = ''
   let apoSpirit = ''
   if (variant === 'apocalisse') {
-    const rules = getApocalisseRules(variant)
+    const rules: any = getApocalisseRules(variant)
     if (rules) {
-      apoVirtue = pick(rules.virtues).id
-      apoSin = pick(rules.sins).id
+      apoVirtue = pick<any>(rules.virtues).id
+      apoSin = pick<any>(rules.sins).id
       if (Math.random() < 0.5) {
-        const mark = pick(rules.marks)
+        const mark = pick<any>(rules.marks)
         apoMark = mark.id
-        apoSpirit = pick(mark.spirits).id
+        apoSpirit = pick<any>(mark.spirits).id
       }
     }
   }

@@ -9,6 +9,11 @@
 // Quando la fonte non ha il testo (le quattro voci che l'SRD 5.1 italiano non
 // traduce) il bottone c'è lo stesso e dichiara l'assenza: mostrare il testo
 // del 2024 al suo posto sarebbe un'altra edizione spacciata per questa.
+//
+// Em português, quando a condição tem `namePt`/`descriptionPt` (as quinze do
+// 2024 têm), o painel mostra o texto em português, sem aviso de italiano e
+// sem a nota editorial sobre a edição italiana. Sem texto PT, cai no
+// comportamento de antes: nome EN, texto italiano e o aviso.
 
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -32,6 +37,23 @@ const segmenti = computed(() =>
 const aperta = ref('')
 const condizioneAperta = computed(() =>
   segmenti.value.find(s => s.condizione?.id === aperta.value)?.condizione)
+
+/** Em PT, o resumo em português substitui o texto italiano (e o aviso dele). */
+const usaPortugues = computed(() =>
+  locale.value === 'pt' && !!condizioneAperta.value?.descriptionPt)
+
+const nomeMostrado = computed(() => {
+  const c = condizioneAperta.value
+  if (!c) return ''
+  if (locale.value === 'it') return c.nameIt
+  if (locale.value === 'pt' && c.namePt) return c.namePt
+  return c.name
+})
+
+const descricaoMostrada = computed(() =>
+  usaPortugues.value
+    ? condizioneAperta.value?.descriptionPt
+    : condizioneAperta.value?.descriptionIt)
 
 // Il pannello è uno solo, sotto il paragrafo: niente popover da posizionare,
 // niente `title` — che con la tastiera non si apre e sul touch nemmeno.
@@ -65,11 +87,11 @@ const idPannello = `cond-${Math.random().toString(36).slice(2, 9)}`
     class="block mt-1 mb-2 bg-stone-800 border border-amber-700/40 rounded p-2 text-xs text-stone-300"
   >
     <span class="block font-semibold text-amber-400">
-      {{ locale === 'it' ? condizioneAperta.nameIt : condizioneAperta.name }}
+      {{ nomeMostrado }}
     </span>
 
-    <span v-if="condizioneAperta.descriptionIt" class="block mt-1">
-      {{ condizioneAperta.descriptionIt }}
+    <span v-if="descricaoMostrada" class="block mt-1">
+      {{ descricaoMostrada }}
     </span>
     <!-- Niente corsivo: quelle facce del carattere non sono precaricate per
          l'offline (`src/vite-config.test.ts`). L'assenza si segnala col colore. -->
@@ -77,9 +99,11 @@ const idPannello = `cond-${Math.random().toString(36).slice(2, 9)}`
       {{ t('conditions.noText') }}
     </span>
 
-    <!-- Nota redazionale: non è dell'SRD, e si vede che non lo è. -->
+    <!-- Nota redazionale: non è dell'SRD, e si vede che non lo è. Em PT ela
+         não aparece: fala do erro da edição italiana, que o texto em
+         português não reproduz. -->
     <span
-      v-if="condizioneAperta.note"
+      v-if="condizioneAperta.note && !usaPortugues"
       class="block mt-2 pt-2 border-t border-stone-600 text-stone-400"
     >
       <strong class="text-stone-300">{{ t('conditions.editorialNote') }}</strong>
@@ -88,9 +112,9 @@ const idPannello = `cond-${Math.random().toString(36).slice(2, 9)}`
 
     <span class="block mt-2 text-[0.65rem] text-stone-500">
       {{ t(variant === 'dnd2024' ? 'conditions.source2024' : 'conditions.source2014') }}
-      <!-- Il testo delle condizioni esiste solo nell'edizione italiana
-           dell'SRD: nell'interfaccia inglese va detto, non nascosto. -->
-      <template v-if="locale !== 'it' && condizioneAperta.descriptionIt">
+      <!-- Il testo italiano va dichiarato quando è quello mostrato fuori
+           dall'interfaccia italiana (EN, ou PT sem texto em português). -->
+      <template v-if="locale !== 'it' && !usaPortugues && condizioneAperta.descriptionIt">
         {{ t('conditions.italianOnly') }}
       </template>
     </span>

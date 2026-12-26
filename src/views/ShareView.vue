@@ -3,7 +3,7 @@ import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useCharacterStore, clampToMaxLevel, migrateCharacter } from '@/stores/character'
-import { useAppStore, GAME_VARIANTS } from '@/stores/app'
+import { useAppStore } from '@/stores/app'
 import { decodeCharacterAny, MAX_SHARE_DATA_LENGTH } from '@/utils/shareCharacter'
 
 const route = useRoute()
@@ -39,8 +39,8 @@ function applyShared(partial: Record<string, unknown>) {
   characterName.value = characterStore.character.name || t('common.unnamed')
 
   // Navigate to review step
-  appStore.setStep(8)
-  router.replace('/builder')
+  appStore.setStep(7)
+  router.replace('/')
 }
 
 function confirmOverwrite() {
@@ -66,10 +66,8 @@ onMounted(async () => {
     }
 
     const partial = await decodeCharacterAny(data)
-    if (!partial.variant || !(GAME_VARIANTS as readonly string[]).includes(partial.variant)) {
-      error.value = true
-      return
-    }
+    // Link antigo de outra variante: coage para 2024 em vez de quebrar.
+    partial.variant = 'dnd2024'
 
     // Il link va applicato solo se non c'è lavoro non salvato da travolgere.
     if (characterStore.hasUnsavedWork) {
