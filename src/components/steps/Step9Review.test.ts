@@ -5,6 +5,7 @@ import { setActivePinia, createPinia } from 'pinia'
 import { useCharacterStore } from '@/stores/character'
 import { getClasses, preloadVariantData } from '@/data'
 import Step9Review from './Step9Review.vue'
+import mensagensPt from '@/i18n/locales/pt.json'
 
 const i18n = createI18n({
   legacy: false,
@@ -109,5 +110,109 @@ describe('Step9Review', () => {
     for (const h of wrapper.findAll('h3')) {
       expect(h.classes()).toContain('font-gothic')
     }
+  })
+})
+
+describe('Step9Review — resumo completo e ações (PT)', () => {
+  const i18nPt = createI18n({
+    legacy: false, locale: 'pt', fallbackLocale: 'pt',
+    messages: { pt: mensagensPt }, missingWarn: false, fallbackWarn: false,
+  })
+
+  function montarPatrulheiroElfoDaFloresta() {
+    const store = useCharacterStore()
+    store.resetCharacter()
+    const c = store.character
+    c.variant = 'dnd2024'
+    c.name = 'Thalion'
+    c.race = 'elf'
+    c.subrace = 'wood-elf'
+    c.className = 'ranger'
+    c.level = 1
+    c.background = 'outlander'
+    c.abilityScores = { str: 12, dex: 16, con: 14, int: 10, wis: 15, cha: 8 }
+    c.savingThrowProficiencies = ['str', 'dex']
+    c.skillProficiencies = ['perception', 'stealth', 'survival']
+    c.languages = ['Common', 'Elvish']
+    c.equipment = ['Longbow', '20 Arrows', "Explorer's Pack"]
+    c.weapons = [{ name: 'Longbow', attackBonus: 5, damage: '1d8+3' }]
+    c.armor = 'Studded Leather'
+    c.speed = 35
+    c.spellcastingClass = 'ranger'
+    c.spellcastingAbility = 'wis'
+    c.spellsPrepared = ['1-cure-wounds']
+    store.syncClassAndLevel()
+    return mount(Step9Review, {
+      global: { plugins: [i18nPt], stubs: { VariantPromo: true, RouterLink: true } },
+    })
+  }
+
+  it('mostra o resumo completo do Elfo da Floresta Patrulheiro de nível 1', () => {
+    const wrapper = montarPatrulheiroElfoDaFloresta()
+    const texto = wrapper.text()
+    for (const esperado of [
+      'Thalion', 'Elfo (Elfo da Floresta)', 'Patrulheiro 1', 'Forasteiro',
+      'Classe de Armadura', 'Pontos de Vida', 'Iniciativa', 'Deslocamento',
+      '10,5m', '35 pés', 'Bônus de Proficiência',
+      'Testes de Resistência', 'Perícias', 'Percepção',
+      'Características de Classe', 'Equipamento', 'Arco Longo',
+      'Idiomas', 'Comum', 'Élfico',
+      // Magias concedidas, com origem e usos gratuitos
+      'Marca do Caçador', 'Concedida pela classe',
+      '2 conjuração(ões) gratuita(s) por descanso longo',
+      'Druidismo', 'Concedida pela espécie',
+    ]) {
+      expect(texto, esperado).toContain(esperado)
+    }
+    // Atributos e modificadores
+    expect(texto).toContain('16')
+    expect(texto).toContain('+3')
+    expect(wrapper.find('[data-testid="review-incomplete"]').exists()).toBe(false)
+  })
+
+  it('botões Baixar PDF, Imprimir, Salvar e Voltar visíveis no topo (celular)', () => {
+    const wrapper = montarPatrulheiroElfoDaFloresta()
+    const topo = wrapper.get('[data-testid="review-actions-top"]')
+    for (const rotulo of ['Baixar PDF', 'Imprimir', 'Salvar Personagem', 'Voltar']) {
+      expect(topo.text(), rotulo).toContain(rotulo)
+    }
+    // E também no fim da ficha
+    const botoes = wrapper.findAll('button').map(b => b.text())
+    expect(botoes.filter(t => t.includes('Baixar PDF')).length).toBeGreaterThanOrEqual(2)
+    expect(botoes.filter(t => t.includes('Imprimir')).length).toBeGreaterThanOrEqual(2)
+  })
+
+  /**
+   * O defeito relatado: personagem incompleto/antigo abria a revisão vazia.
+   * Agora o resumo aparece com o aviso do que falta.
+   */
+  it('personagem incompleto mostra aviso do que falta, não tela vazia', () => {
+    const store = useCharacterStore()
+    store.resetCharacter()
+    const wrapper = mount(Step9Review, {
+      global: { plugins: [i18nPt], stubs: { VariantPromo: true, RouterLink: true } },
+    })
+    const aviso = wrapper.get('[data-testid="review-incomplete"]')
+    expect(aviso.text()).toContain('Personagem incompleto')
+    for (const campo of ['Nome', 'Espécie', 'Classe e Nível', 'Antecedente']) {
+      expect(aviso.text(), campo).toContain(campo)
+    }
+    expect(wrapper.text()).toContain('Baixar PDF')
+    expect(wrapper.text()).toContain('Imprimir')
+  })
+
+  it('personagem salvo antigo, sem campos novos, renderiza a revisão', () => {
+    const store = useCharacterStore()
+    // Forma antiga: sem abilityScores, listas, moedas etc.
+    store.character = {
+      id: 'antigo', variant: 'dnd2024', name: 'Velho', race: 'elf',
+      subrace: 'wood-elf', className: 'ranger', level: 1, background: 'outlander',
+    } as never
+    const wrapper = mount(Step9Review, {
+      global: { plugins: [i18nPt], stubs: { VariantPromo: true, RouterLink: true } },
+    })
+    expect(wrapper.text()).toContain('Velho')
+    expect(wrapper.text()).toContain('Elfo da Floresta')
+    expect(wrapper.text()).toContain('Baixar PDF')
   })
 })

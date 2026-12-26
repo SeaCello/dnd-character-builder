@@ -575,15 +575,73 @@ export function syncDerivedFields(c: CharacterData): void {
 export function migrateCharacter(c: CharacterData) {
   // Fork só 2024: qualquer variante salva/importada vira dnd2024.
   c.variant = 'dnd2024'
-  if (!c.spellChoices || typeof c.spellChoices !== 'object') c.spellChoices = {}
-  if ((c as any).sessionNotes === undefined) (c as any).sessionNotes = ''
-  if (!Array.isArray((c as any).classes)) (c as any).classes = []
-  if (typeof (c as any).spellsKnownLimit !== 'number') (c as any).spellsKnownLimit = 0
-  // Una scheda salvata prima della trascrizione a mano non li ha: i valori di
-  // partenza sono quelli che lasciano tutto com'era, cioè PF ricalcolati e
-  // CA calcolata.
-  if (typeof (c as any).hpManual !== 'boolean') (c as any).hpManual = false
-  if (typeof (c as any).armorClassOverride !== 'number') (c as any).armorClassOverride = 0
+  // Personagem salvo por versão antiga (ou editado à mão no localStorage)
+  // pode voltar sem campos inteiros. Antes só alguns eram completados, e o
+  // resto derrubava a revisão: sem `abilityScores` o resumo lançava
+  // TypeError ao ler `dex`, e a última etapa abria vazia, só com o Voltar.
+  // Agora todo campo ausente ou do tipo errado volta ao padrão de um
+  // personagem novo, sem tocar no que já está válido.
+  const empty = createEmptyCharacter()
+  const raw = c as unknown as Record<string, unknown>
+  for (const [key, fallback] of Object.entries(empty)) {
+    const value = raw[key]
+    if (value === undefined || value === null) {
+      raw[key] = fallback
+    } else if (Array.isArray(fallback) && !Array.isArray(value)) {
+      raw[key] = fallback
+    } else if (typeof fallback === 'string' && typeof value !== 'string') {
+      raw[key] = String(value)
+    } else if (typeof fallback === 'number' && (typeof value !== 'number' || !Number.isFinite(value))) {
+      raw[key] = fallback
+    } else if (typeof fallback === 'boolean' && typeof value !== 'boolean') {
+      raw[key] = fallback
+    }
+  }
+  // Objetos aninhados: completa só o que falta, preservando o que veio.
+  const scores = (c.abilityScores ?? {}) as Partial<AbilityScores>
+  c.abilityScores = { ...empty.abilityScores }
+  for (const a of Object.keys(empty.abilityScores) as (keyof AbilityScores)[]) {
+    const v = scores[a]
+    if (typeof v === 'number' && Number.isFinite(v)) c.abilityScores[a] = v
+  }
+  if (!c.racialBonuses || typeof c.racialBonuses !== 'object' || Array.isArray(c.racialBonuses)) {
+    c.racialBonuses = {}
+  }
+  const coins = (c.coins ?? {}) as Partial<CharacterData['coins']>
+  c.coins = { ...empty.coins }
+  for (const k of Object.keys(empty.coins) as (keyof CharacterData['coins'])[]) {
+    const v = coins[k]
+    if (typeof v === 'number' && Number.isFinite(v)) c.coins[k] = v
+  }
+  if (!c.spellChoices || typeof c.spellChoices !== 'object' || Array.isArray(c.spellChoices)) {
+    c.spellChoices = {}
+  }
+  // Listas de texto só com texto; armas e classes só com a forma esperada.
+  const stringArrays = [
+    'skillProficiencies', 'skillExpertise', 'savingThrowProficiencies',
+    'languages', 'proficienciesOther', 'equipment', 'featuresTraits',
+    'cantrips', 'spellsKnown', 'spellsPrepared', 'brawlingMoves',
+  ] as const
+  for (const key of stringArrays) {
+    c[key] = (c[key] as unknown[]).filter((v): v is string => typeof v === 'string')
+  }
+  c.weapons = (c.weapons as unknown[])
+    .filter((w): w is Weapon => typeof w === 'object' && w !== null
+      && typeof (w as Weapon).name === 'string' && typeof (w as Weapon).damage === 'string')
+    .map(w => ({ ...w, attackBonus: typeof w.attackBonus === 'number' ? w.attackBonus : 0 }))
+  c.classes = (c.classes as unknown[])
+    .filter((e): e is ClassEntry => typeof e === 'object' && e !== null
+      && typeof (e as ClassEntry).classId === 'string'
+      && typeof (e as ClassEntry).level === 'number')
+    .map(e => ({
+      classId: e.classId,
+      subclass: typeof e.subclass === 'string' ? e.subclass : '',
+      level: e.level,
+      hitDie: typeof e.hitDie === 'number' && e.hitDie > 0 ? e.hitDie : 8,
+    }))
+  if (!(c.level >= 1)) c.level = 1
+  if (!(c.speed > 0)) c.speed = empty.speed
+  if (!(c.hitDie > 0)) c.hitDie = empty.hitDie
   syncDerivedFields(c)
   clampToMaxLevel(c)
 }
@@ -750,7 +808,7 @@ export const useCharacterStore = defineStore('character', () => {
     const found = savedCharacters.value.find(c => c.id === id)
     if (found) {
       character.value = JSON.parse(JSON.stringify(found))
-      syncDerivedFields(character.value)
+      migrateCharacter(character.value)
     }
   }
 

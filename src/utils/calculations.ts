@@ -8,7 +8,8 @@ export function modifier(score: number): number {
 
 /** Calculate proficiency bonus from character level */
 export function proficiencyBonus(level: number): number {
-  return Math.floor((level - 1) / 4) + 2
+  const lv = Number.isFinite(level) && level >= 1 ? level : 1
+  return Math.floor((lv - 1) / 4) + 2
 }
 
 /** Calculate HP at level 1 */
@@ -87,7 +88,7 @@ export function computeArmorClass(char: ArmorClassInput): number {
   const override = char.armorClassOverride ?? 0
   if (override > 0) return override
 
-  const dexMod = modifier(char.abilityScores.dex + (char.racialBonuses.dex || 0))
+  const dexMod = modifier((char.abilityScores?.dex ?? 10) + (char.racialBonuses?.dex || 0))
   // Il nome resta la fonte primaria, così il risultato è identico a quello di
   // prima per ogni scheda già esistente; lo slug interviene solo dove il nome
   // non risolve — una scheda che arriva da fuori con il solo `armorId`.
@@ -104,10 +105,10 @@ export function computeArmorClass(char: ArmorClassInput): number {
     ]
     const unarmored: number[] = []
     if (classIds.includes('monk') && !char.shield) {
-      unarmored.push(modifier(char.abilityScores.wis + (char.racialBonuses.wis || 0)))
+      unarmored.push(modifier((char.abilityScores?.wis ?? 10) + (char.racialBonuses?.wis || 0)))
     }
     if (classIds.includes('barbarian')) {
-      unarmored.push(modifier(char.abilityScores.con + (char.racialBonuses.con || 0)))
+      unarmored.push(modifier((char.abilityScores?.con ?? 10) + (char.racialBonuses?.con || 0)))
     }
     // Con entrambe le classi si applica la più conveniente delle due.
     ac = 10 + dexMod + (unarmored.length ? Math.max(...unarmored) : 0)
@@ -142,7 +143,7 @@ export function formatModifier(mod: number): string {
 
 /** Convert feet to meters (D&D metric: 5ft = 1.5m) */
 export function feetToMeters(feet: number): string {
-  const meters = feet * 0.3
+  const meters = (Number.isFinite(feet) && feet >= 0 ? feet : 30) * 0.3
   // Clean up floating-point: 9.000000001 → 9, 7.5 → 7.5
   return Number.isInteger(meters) ? String(meters) : meters.toFixed(1).replace(/\.0$/, '')
 }

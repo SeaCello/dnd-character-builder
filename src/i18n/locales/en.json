@@ -245,7 +245,8 @@
   "review": {
     "title": "Character Summary",
     "export": "Export",
-    "exportPdf": "Export PDF Sheet",
+    "exportPdf": "Download PDF",
+    "print": "Print",
     "exportCustomPdf": "Export Custom PDF",
     "exportJson": "Export JSON",
     "importJson": "Import JSON",
@@ -292,7 +293,12 @@
     "ace": "Ace in the Hole",
     "proficient": "Proficient",
     "notProficient": "Not proficient",
-    "expertise": "Expertise"
+    "expertise": "Expertise",
+    "incompleteTitle": "Incomplete character",
+    "incompleteText": "Still missing: {fields}. Go back and complete it so the sheet comes out whole — the summary below shows what is filled in so far.",
+    "languages": "Languages",
+    "otherProficiencies": "Other Proficiencies",
+    "none": "None"
   },
   "share": {
     "error": "Invalid Share Link",
@@ -333,7 +339,13 @@
     "changeLanguage": "Change language",
     "availableLanguages": "Available languages",
     "srdNoItalian": "The SRD has no description for this entry.",
-    "srdEnglishOnly": "Original SRD text, in English."
+    "srdEnglishOnly": "Original SRD text, in English.",
+    "stepLoading": "Loading this step...",
+    "stepLoadErrorTitle": "This step did not load",
+    "stepLoadErrorText": "It may be a stale app cache on your phone or a network hiccup. Your character is still saved on this device. Try again or reload the page.",
+    "retry": "Try again",
+    "reloadPage": "Reload the page",
+    "dataLoadError": "The game data did not load. Check your connection and tap Next to try again."
   },
   "validation": {
     "selectRace": "Select a race before continuing",

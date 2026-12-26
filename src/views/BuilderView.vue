@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { defineAsyncComponent, computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore, STEP_KEYS } from '@/stores/app'
-import { useCharacterStore } from '@/stores/character'
+import { useCharacterStore, migrateCharacter } from '@/stores/character'
 import { ensureStepData } from '@/data'
 import StepNavigation from '@/components/layout/StepNavigation.vue'
+import AsyncStep from '@/components/layout/AsyncStep.vue'
 
 const { t } = useI18n()
 const appStore = useAppStore()
@@ -12,26 +13,39 @@ const characterStore = useCharacterStore()
 
 // WSG 3.8: Preload data for current step when builder opens (for returning users past Step 1)
 onMounted(async () => {
+  // Personagem salvo por versão antiga pode voltar do localStorage sem
+  // campos novos: completa os padrões antes de qualquer etapa renderizar.
+  migrateCharacter(characterStore.character)
   characterStore.character.variant = 'dnd2024'
   appStore.clampStepToProgress(characterStore.character)
   const variant = characterStore.character.variant
   if (variant) {
-    await ensureStepData(variant, appStore.currentStep)
+    try {
+      await ensureStepData(variant, appStore.currentStep)
+    } catch {
+      // Sem os dados a etapa ainda abre (AsyncStep mostra o erro dela se o
+      // chunk também falhar); um rejeição não tratada aqui só sujava o
+      // console e não ajudava ninguém.
+      validationMessage.value = t('common.dataLoadError')
+    }
   }
 })
 
-// WSG 3.8: Defer loading of non-critical resources — lazy load wizard steps
-const steps = [
+// WSG 3.8: Defer loading of non-critical resources — lazy load wizard steps.
+// Quem carrega é o AsyncStep, que mostra carregando/erro com tentar de novo:
+// um defineAsyncComponent puro deixava a área vazia se o chunk falhasse
+// (cache antigo no celular) ou a etapa lançasse erro ao renderizar.
+const stepLoaders = [
   // Abilities come before race: the level chosen here decides which
   // subclasses the class step can offer.
-  defineAsyncComponent(() => import('@/components/steps/Step4Abilities.vue')),
-  defineAsyncComponent(() => import('@/components/steps/Step2Race.vue')),
-  defineAsyncComponent(() => import('@/components/steps/Step3Class.vue')),
-  defineAsyncComponent(() => import('@/components/steps/Step5Background.vue')),
-  defineAsyncComponent(() => import('@/components/steps/Step6Equipment.vue')),
-  defineAsyncComponent(() => import('@/components/steps/Step7Spells.vue')),
-  defineAsyncComponent(() => import('@/components/steps/Step8Details.vue')),
-  defineAsyncComponent(() => import('@/components/steps/Step9Review.vue')),
+  () => import('@/components/steps/Step4Abilities.vue'),
+  () => import('@/components/steps/Step2Race.vue'),
+  () => import('@/components/steps/Step3Class.vue'),
+  () => import('@/components/steps/Step5Background.vue'),
+  () => import('@/components/steps/Step6Equipment.vue'),
+  () => import('@/components/steps/Step7Spells.vue'),
+  () => import('@/components/steps/Step8Details.vue'),
+  () => import('@/components/steps/Step9Review.vue'),
 ]
 
 const stepKeys = STEP_KEYS
@@ -73,8 +87,17 @@ async function tryNextStep() {
   const variant = characterStore.character.variant
   if (variant) {
     isLoadingStep.value = true
-    await ensureStepData(variant, nextStep)
-    isLoadingStep.value = false
+    try {
+      await ensureStepData(variant, nextStep)
+    } catch {
+      // Fica onde está, com o aviso: avançar sem dados mostraria a próxima
+      // etapa pela metade. Tocar em Avançar de novo tenta outra vez (a
+      // promessa rejeitada não fica cacheada em ensureStepData).
+      validationMessage.value = t('common.dataLoadError')
+      return
+    } finally {
+      isLoadingStep.value = false
+    }
   }
   appStore.nextStep()
 }
@@ -84,7 +107,11 @@ async function goPrevStep() {
   const prevStep = appStore.currentStep - 1
   const variant = characterStore.character.variant
   if (variant) {
-    await ensureStepData(variant, prevStep)
+    try {
+      await ensureStepData(variant, prevStep)
+    } catch {
+      // Voltar nunca pode travar: é a saída de qualquer etapa quebrada.
+    }
   }
   appStore.prevStep()
 }
@@ -101,7 +128,7 @@ async function goPrevStep() {
     </div>
 
     <KeepAlive>
-      <component :is="steps[appStore.currentStep]" />
+      <AsyncStep :key="appStore.currentStep" :loader="stepLoaders[appStore.currentStep]!" />
     </KeepAlive>
 
     <!-- Validation warning.

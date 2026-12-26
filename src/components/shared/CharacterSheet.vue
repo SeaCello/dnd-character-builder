@@ -94,24 +94,42 @@ const prof = computed(() => proficiencyBonus(props.char.level))
 const tiriSalvezza = computed(() => CARATTERISTICHE.map(a => ({
   ability: a,
   value: tiroSalvezza(props.char, a),
-  proficient: props.char.savingThrowProficiencies.includes(a),
+  proficient: (props.char.savingThrowProficiencies ?? []).includes(a),
 })))
 
 const abilita = computed(() => SKILLS.map(s => ({
   id: s.id,
   name: s.name,
   bonus: bonusAbilita(props.char, s.id, s.ability),
-  proficient: props.char.skillProficiencies.includes(s.id),
-  expert: props.char.skillExpertise.includes(s.id),
+  proficient: (props.char.skillProficiencies ?? []).includes(s.id),
+  expert: (props.char.skillExpertise ?? []).includes(s.id),
 })))
 
-const dcIncantesimi = computed(() => {
-  const a = props.char.spellcastingAbility as (typeof CARATTERISTICHE)[number] | ''
-  return a ? spellSaveDC(prof.value, mods.value[a]) : 0
+// Quem só tem magia concedida (elfo da floresta guerreiro, com Druidismo)
+// não tem spellcastingAbility de classe: vale a habilidade da concessão,
+// senão a CD saía 0 ao lado da magia.
+const habilidadeConjuracao = computed(() => {
+  const propria = props.char.spellcastingAbility as (typeof CARATTERISTICHE)[number] | ''
+  if (propria) return propria
+  const concedida = grantedSpells.value.find(g => g.ability)?.ability
+  return (concedida ?? '') as (typeof CARATTERISTICHE)[number] | ''
 })
-const attaccoIncantesimi = computed(() => {
-  const a = props.char.spellcastingAbility as (typeof CARATTERISTICHE)[number] | ''
-  return a ? spellAttackBonus(prof.value, mods.value[a]) : 0
+const dcIncantesimi = computed(() => habilidadeConjuracao.value
+  ? spellSaveDC(prof.value, mods.value[habilidadeConjuracao.value]) : 0)
+const attaccoIncantesimi = computed(() => habilidadeConjuracao.value
+  ? spellAttackBonus(prof.value, mods.value[habilidadeConjuracao.value]) : 0)
+
+// Sigla do atributo no idioma da interface (FOR/DES/CON...), não sempre a inglesa.
+const SIGLAS: Record<string, Record<string, string>> = {
+  pt: { str: 'FOR', dex: 'DES', con: 'CON', int: 'INT', wis: 'SAB', cha: 'CAR' },
+  it: { str: 'FOR', dex: 'DES', con: 'COS', int: 'INT', wis: 'SAG', cha: 'CAR' },
+  en: { str: 'STR', dex: 'DEX', con: 'CON', int: 'INT', wis: 'WIS', cha: 'CHA' },
+}
+const sigla = (a: string) => (SIGLAS[locale.value] ?? SIGLAS.en)![a] ?? a.toUpperCase()
+const unidadePes = computed(() => locale.value === 'pt' ? 'pés' : locale.value === 'it' ? 'piedi' : 'ft')
+const deslocamentoM = computed(() => {
+  const m = feetToMeters(props.char.speed || 30)
+  return locale.value === 'en' ? m : m.replace('.', ',')
 })
 
 /** Il personaggio ha qualcosa da mostrare nella sezione aspetto? */
@@ -212,7 +230,7 @@ const haPersonalita = computed(() => Boolean(
         </div>
         <div>
           <p class="text-xs text-stone-400 uppercase">{{ t('review.charRace') }}</p>
-          <p class="text-stone-200">{{ gt.raceName(char.race) }}</p>
+          <p class="text-stone-200">{{ gt.raceName(char.race) }}<span v-if="char.subrace" class="text-stone-400"> ({{ gt.subraceName(char.subrace) }})</span></p>
         </div>
         <div>
           <p class="text-xs text-stone-400 uppercase">{{ t('review.charBackground') }}</p>
@@ -237,7 +255,7 @@ const haPersonalita = computed(() => Boolean(
       </div>
       <div class="bsc-stat bg-stone-800 border-stone-700 rounded-lg">
         <p class="bsc-stat__label normal-case">{{ t('review.speed') }}</p>
-        <p class="bsc-stat__value text-2xl font-bold text-stone-200">{{ feetToMeters(char.speed) }}m</p>
+        <p class="bsc-stat__value text-2xl font-bold text-stone-200">{{ deslocamentoM }}m <span class="text-sm text-stone-400">({{ char.speed || 30 }} {{ unidadePes }})</span></p>
       </div>
       <div class="bsc-stat bg-stone-800 border-red-700/30 rounded-lg">
         <p class="bsc-stat__label normal-case">{{ t('review.hp') }}</p>
@@ -271,7 +289,7 @@ const haPersonalita = computed(() => Boolean(
               class="w-3 h-3 rounded-full" :class="st.proficient ? 'bg-amber-500' : 'bg-stone-600'"
               role="img" :aria-label="st.proficient ? t('review.proficient') : t('review.notProficient')"
             ></span>
-            <span class="text-stone-300 uppercase w-8">{{ st.ability }}</span>
+            <span class="text-stone-300 uppercase w-10">{{ sigla(st.ability) }}</span>
             <span class="text-stone-200 font-medium">{{ formatModifier(st.value) }}</span>
           </div>
         </div>
@@ -297,7 +315,7 @@ const haPersonalita = computed(() => Boolean(
     </div>
 
     <!-- ELENCHI: le pastiglie della pagina dei personaggi pronti -->
-    <section v-if="char.weapons.length || char.armor" class="bg-stone-800 border border-stone-700 rounded-xl p-6">
+    <section v-if="(char.weapons ?? []).length || char.armor" class="bg-stone-800 border border-stone-700 rounded-xl p-6">
       <h3 class="text-xl font-bold text-amber-400 mb-3 font-gothic">
         <span aria-hidden="true">⚔️</span> {{ t('review.attacks') }}
       </h3>
@@ -306,7 +324,7 @@ const haPersonalita = computed(() => Boolean(
         <strong class="text-stone-200">{{ char.armor ? gt.armorName(char.armor) : t('review.noArmor') }}</strong>
         <span v-if="char.shield"> + {{ t('review.shieldBonus') }}</span>
       </p>
-      <ul v-if="char.weapons.length" class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-sm">
+      <ul v-if="(char.weapons ?? []).length" class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-sm">
         <li v-for="(w, i) in char.weapons" :key="i" class="flex items-center gap-2 text-stone-300">
           <span class="text-stone-500" aria-hidden="true">&bull;</span>
           <span class="flex-1">{{ gt.weapon(w.name) }}{{ w.magicBonus ? ` +${w.magicBonus}` : '' }}</span>
@@ -316,22 +334,46 @@ const haPersonalita = computed(() => Boolean(
       </ul>
     </section>
 
-    <section v-if="char.equipment.length" class="bg-stone-800 border border-stone-700 rounded-xl p-6">
+    <section class="bg-stone-800 border border-stone-700 rounded-xl p-6">
       <h3 class="text-xl font-bold text-amber-400 mb-3 font-gothic">
         <span aria-hidden="true">🎒</span> {{ t('equipment.title') }}
       </h3>
-      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-sm text-stone-300">
+      <ul v-if="(char.equipment ?? []).length" class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-sm text-stone-300">
         <li v-for="(item, i) in char.equipment" :key="i" class="flex items-center gap-2">
           <span class="text-stone-500" aria-hidden="true">&bull;</span> {{ gt.equipment(item) }}
         </li>
       </ul>
+      <p v-else class="text-sm text-stone-400">{{ t('review.none') }}</p>
     </section>
 
-    <section v-if="char.featuresTraits.length" class="bg-stone-800 border border-stone-700 rounded-xl p-6">
+    <section class="bg-stone-800 border border-stone-700 rounded-xl p-6">
+      <h3 class="text-xl font-bold text-amber-400 mb-3 font-gothic">
+        <span aria-hidden="true">🗣️</span> {{ t('review.languages') }}
+      </h3>
+      <div class="flex flex-wrap gap-2">
+        <span
+          v-for="lang in char.languages ?? []" :key="lang"
+          class="bg-stone-900/50 text-stone-200 border border-stone-700 px-3 py-1 rounded-lg text-sm"
+        >{{ gt.language(lang) }}</span>
+        <span v-if="!(char.languages ?? []).length" class="text-sm text-stone-400">{{ t('review.none') }}</span>
+      </div>
+      <template v-if="(char.proficienciesOther ?? []).length">
+        <h4 class="text-sm text-stone-400 mt-4 mb-1">{{ t('review.otherProficiencies') }}</h4>
+        <div class="flex flex-wrap gap-2">
+          <span
+            v-for="pr in char.proficienciesOther" :key="pr"
+            class="bg-stone-900/50 text-stone-200 border border-stone-700 px-3 py-1 rounded-lg text-sm"
+          >{{ gt.proficiency(pr) }}</span>
+        </div>
+      </template>
+    </section>
+
+    <section class="bg-stone-800 border border-stone-700 rounded-xl p-6">
       <h3 class="text-xl font-bold text-amber-400 mb-3 font-gothic">
         <span aria-hidden="true">✨</span> {{ t('class.features') }}
       </h3>
-      <div class="flex flex-wrap gap-2">
+      <p v-if="!(char.featuresTraits ?? []).length" class="text-sm text-stone-400">{{ t('review.none') }}</p>
+      <div v-else class="flex flex-wrap gap-2">
         <span
           v-for="(feat, i) in char.featuresTraits" :key="i"
           class="bg-amber-900/30 text-amber-300 border border-amber-700/30 px-3 py-1 rounded-lg text-sm"
@@ -339,11 +381,11 @@ const haPersonalita = computed(() => Boolean(
       </div>
     </section>
 
-    <section v-if="char.spellcastingAbility || grantedSpells.length" class="bg-stone-800 border border-stone-700 rounded-xl p-6">
+    <section v-if="char.spellcastingAbility || grantedSpells.length || (char.cantrips ?? []).length || (char.spellsKnown ?? []).length || (char.spellsPrepared ?? []).length" class="bg-stone-800 border border-stone-700 rounded-xl p-6">
       <h3 class="text-xl font-bold text-amber-400 mb-3 font-gothic">
         <span aria-hidden="true">🔮</span> {{ t('spells.title') }}
       </h3>
-      <div class="flex flex-wrap gap-4 text-sm mb-3">
+      <div v-if="habilidadeConjuracao" class="flex flex-wrap gap-4 text-sm mb-3">
         <span class="text-stone-300">{{ t('spells.spellSaveDC') }}: <strong class="text-amber-400">{{ dcIncantesimi }}</strong></span>
         <span class="text-stone-300">{{ t('spells.spellAttackBonus') }}: <strong class="text-amber-400">{{ formatModifier(attaccoIncantesimi) }}</strong></span>
       </div>
@@ -358,7 +400,7 @@ const haPersonalita = computed(() => Boolean(
           </span>
         </div>
       </div>
-      <div v-if="char.cantrips.length" class="mb-3">
+      <div v-if="(char.cantrips ?? []).length" class="mb-3">
         <h4 class="text-sm text-stone-400 mb-1">{{ t('spells.cantrips') }}</h4>
         <div class="flex flex-wrap gap-2">
           <span
@@ -367,11 +409,11 @@ const haPersonalita = computed(() => Boolean(
           >{{ nomeIncantesimo(c) }}</span>
         </div>
       </div>
-      <div v-if="char.spellsKnown.length || char.spellsPrepared.length">
+      <div v-if="(char.spellsKnown ?? []).length || (char.spellsPrepared ?? []).length">
         <h4 class="text-sm text-stone-400 mb-1">{{ t('spells.knownSpells') }}</h4>
         <div class="flex flex-wrap gap-2">
           <span
-            v-for="s in [...char.spellsKnown, ...char.spellsPrepared]" :key="s"
+            v-for="s in [...(char.spellsKnown ?? []), ...(char.spellsPrepared ?? [])]" :key="s"
             class="bg-purple-900/30 text-purple-300 border border-purple-700/30 px-3 py-1 rounded-lg text-sm"
           >{{ nomeIncantesimo(s) }}</span>
         </div>
@@ -393,7 +435,7 @@ const haPersonalita = computed(() => Boolean(
           <span class="text-stone-200 ml-1">{{ whacksDisplay }}</span>
         </div>
       </div>
-      <div v-if="char.brawlingMoves.length" class="mt-2">
+      <div v-if="(char.brawlingMoves ?? []).length" class="mt-2">
         <span class="text-stone-500 text-sm">{{ t('details.brawlingMoves') }}:</span>
         <span class="text-stone-300 text-sm ml-1">{{ char.brawlingMoves.join(', ') }}</span>
       </div>

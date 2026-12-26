@@ -51,6 +51,7 @@ function pdfClassName(classId: string, variant: string, locale = 'it'): string {
   if (variant === 'apocalisse') {
     return apocalisseClassNamesIt[classId] ?? classNamesIt[capitalizeId(classId)] ?? capitalizeId(classId)
   }
+  if (locale === 'pt') return translateGameTerm(classId, 'pt', 'class')
   if (locale !== 'it') return capitalizeId(classId)
   return classNamesIt[capitalizeId(classId)] ?? capitalizeId(classId)
 }
@@ -82,7 +83,23 @@ const DND5E_SPELL_FIELDS: Record<number, readonly string[]> = {
  * provano nell'ordine le tabelle esistenti.
  */
 function pdfEquipmentName(item: string, locale: string): string {
-  if (locale !== 'it') return item
+  if (locale !== 'it') {
+    const titled = titleCase(item)
+    const packKey = /-pack$/.test(item)
+      ? `${titleCase(item.replace(/-pack$/, ''))}'s Pack`
+      : ''
+    const translated = translateGameTerm(item, locale, 'equipment')
+    if (translated !== item) return translated
+    const byTitle = translateGameTerm(titled, locale, 'equipment')
+    if (byTitle !== titled) return byTitle
+    if (packKey) {
+      const pack = translateGameTerm(packKey, locale, 'pack')
+      if (pack !== packKey) return pack
+      return packKey
+    }
+    // Slug sem tradução vira nome legível, não 'dungeoneer-pack' na ficha.
+    return /^[a-z0-9-]+$/.test(item) ? titled : item
+  }
   const titled = titleCase(item)
   const packKey = /-pack$/.test(item)
     ? `${titleCase(item.replace(/-pack$/, ''))}'s Pack`
@@ -142,7 +159,7 @@ function spellsByLevel(char: CharacterData): Map<number, string[]> {
     subclass: char.subclass, background: char.background, feat: char.feat,
     classes: char.classes, spellChoices: char.spellChoices,
   }).map(g => g.spellId)
-  const noti = [...new Set([...char.spellsKnown, ...char.spellsPrepared, ...grantedIds])]
+  const noti = [...new Set([...(char.spellsKnown ?? []), ...(char.spellsPrepared ?? []), ...grantedIds])]
   for (const id of noti) {
     const lv = pdfSpellLevel(id, char)
     const bucket = byLevel.get(lv)
@@ -183,7 +200,7 @@ function pdfSpellSlots(char: CharacterData): Record<number, number> {
 }
 
 function totalAbility(char: CharacterData, ability: keyof AbilityScores): number {
-  return char.abilityScores[ability] + (char.racialBonuses[ability] || 0)
+  return (char.abilityScores?.[ability] ?? 10) + (char.racialBonuses?.[ability] || 0)
 }
 
 function abilityMod(char: CharacterData, ability: keyof AbilityScores): number {
@@ -193,16 +210,16 @@ function abilityMod(char: CharacterData, ability: keyof AbilityScores): number {
 function skillBonus(char: CharacterData, skillId: string, ability: keyof AbilityScores): number {
   const mod = abilityMod(char, ability)
   // Metà competenza dove la competenza piena non c'è: è il Factotum del bardo.
-  const prof = char.skillProficiencies.includes(skillId)
+  const prof = (char.skillProficiencies ?? []).includes(skillId)
     ? proficiencyBonus(char.level)
     : mezzaCompetenza(char)
-  const expert = char.skillExpertise.includes(skillId) ? proficiencyBonus(char.level) : 0
+  const expert = (char.skillExpertise ?? []).includes(skillId) ? proficiencyBonus(char.level) : 0
   return mod + prof + expert
 }
 
 function savingThrow(char: CharacterData, ability: keyof AbilityScores): number {
   const mod = abilityMod(char, ability)
-  const prof = char.savingThrowProficiencies.includes(ability) ? proficiencyBonus(char.level) : 0
+  const prof = (char.savingThrowProficiencies ?? []).includes(ability) ? proficiencyBonus(char.level) : 0
   return mod + prof
 }
 
@@ -253,7 +270,7 @@ export function getDnd5eFieldMapping(char: CharacterData, uiLocale = 'en'): Reco
     fields[abilityField] = String(totalAbility(char, a))
     fields[modField] = String(abilityMod(char, a))
     fields[stField] = String(savingThrow(char, a))
-    if (char.savingThrowProficiencies.includes(a)) {
+    if ((char.savingThrowProficiencies ?? []).includes(a)) {
       fields[profField] = true
     }
   }
@@ -261,7 +278,7 @@ export function getDnd5eFieldMapping(char: CharacterData, uiLocale = 'en'): Reco
   // Combat Stats
   fields['AC'] = String(computeArmorClass(char))
   fields['Initiative'] = String(abilityMod(char, 'dex'))
-  fields['Speed'] = `${feetToMeters(char.speed)}m`
+  fields['Speed'] = `${loc === 'en' ? feetToMeters(char.speed) : feetToMeters(char.speed).replace('.', ',')}m`
   fields['HPMax'] = String(char.maxHp)
   fields['HPCurrent'] = String(char.currentHp || char.maxHp)
   fields['HPTemp'] = String(char.tempHp || '')
@@ -302,7 +319,7 @@ export function getDnd5eFieldMapping(char: CharacterData, uiLocale = 'en'): Reco
 
   for (const [skillId, mapping] of Object.entries(skillFieldMap)) {
     fields[mapping.field] = String(skillBonus(char, skillId, mapping.ability))
-    if (char.skillProficiencies.includes(skillId)) {
+    if ((char.skillProficiencies ?? []).includes(skillId)) {
       fields[mapping.profField] = true
     }
   }
@@ -312,7 +329,7 @@ export function getDnd5eFieldMapping(char: CharacterData, uiLocale = 'en'): Reco
   const WPN_NAME = ['Wpn Name', 'Wpn Name 2', 'Wpn Name 3', 'Wpn Name 4', 'Wpn Name 5']
   const WPN_ATK = ['Wpn1 AtkBonus', 'Wpn2 AtkBonus ', 'Wpn3 AtkBonus  ', 'Wpn4 AtkBonus', 'Wpn5 AtkBonus']
   const WPN_DMG = ['Wpn1 Damage', 'Wpn2 Damage ', 'Wpn3 Damage ', 'Wpn4 Damage', 'Wpn5 Damage']
-  for (let i = 0; i < Math.min(char.weapons.length, 5); i++) {
+  for (let i = 0; i < Math.min((char.weapons ?? []).length, 5); i++) {
     const wpn = char.weapons[i]!
     fields[WPN_NAME[i]!] = `${translateGameTerm(wpn.name, loc, 'weapon')}${wpn.magicBonus ? ` +${wpn.magicBonus}` : ''}`
     // attackBonus is already the final number, proficiency and ability included
@@ -322,23 +339,23 @@ export function getDnd5eFieldMapping(char: CharacterData, uiLocale = 'en'): Reco
 
   // Equipment & Other
   const armorLine = char.armor ? [translateGameTerm(char.armor, loc, 'armor')] : []
-  fields['Equipment'] = [...armorLine, ...char.equipment.map(e => pdfEquipmentName(e, loc))].join(', ')
-  const profLine = char.proficienciesOther.map(pr => translateGameTerm(pr, loc, 'proficiency')).join(', ')
-  const langLine = char.languages.length
-    ? `${loc === 'it' ? 'Lingue' : 'Languages'}: ${char.languages.map(l => translateGameTerm(l, loc, 'language')).join(', ')}`
+  fields['Equipment'] = [...armorLine, ...(char.equipment ?? []).map(e => pdfEquipmentName(e, loc))].join(', ')
+  const profLine = (char.proficienciesOther ?? []).map(pr => translateGameTerm(pr, loc, 'proficiency')).join(', ')
+  const langLine = (char.languages ?? []).length
+    ? `${loc === 'it' ? 'Lingue' : loc === 'pt' ? 'Idiomas' : 'Languages'}: ${(char.languages ?? []).map(l => translateGameTerm(l, loc, 'language')).join(', ')}`
     : ''
   fields['ProficienciesLang'] = [profLine, langLine].filter(Boolean).join('\n')
   // Features and Traits - include Apocalisse mark/virtue/sin/humanity if applicable
-  const featureLines = char.featuresTraits.map(f => translateGameTerm(f, loc, 'feature'))
+  const featureLines = (char.featuresTraits ?? []).map(f => translateGameTerm(f, loc, 'feature'))
   if (char.variant === 'dnd2024') {
     const bg = char.background
     const feat = char.feat ? getDnd2024Feat(char.feat) : undefined
     // Il nome del talento va tradotto come tutto il resto della scheda:
     // qui usciva in inglese in mezzo a una riga italiana.
-    if (feat) featureLines.push(`Talento: ${translateGameTerm(feat.name, loc, 'feature')}`)
+    if (feat) featureLines.push(`${loc === 'en' ? 'Feat' : 'Talento'}: ${translateGameTerm(feat.name, loc, 'feature')}`)
     // Il background va tradotto come nel campo dedicato: qui finiva l'id
     // grezzo, e la scheda leggeva 'Background: acolyte'.
-    if (bg) featureLines.push(`Background: ${translateGameTerm(bg, loc, 'background')}`)
+    if (bg) featureLines.push(`${loc === 'pt' ? 'Antecedente' : 'Background'}: ${translateGameTerm(bg, loc, 'background')}`)
   }
   fields['Features and Traits'] = featureLines.join('\n')
   fields['PersonalityTraits '] = char.personalityTraits
@@ -347,11 +364,11 @@ export function getDnd5eFieldMapping(char: CharacterData, uiLocale = 'en'): Reco
   fields['Flaws'] = char.flaws
 
   // Coins
-  fields['CP'] = String(char.coins.cp || '')
-  fields['SP'] = String(char.coins.sp || '')
-  fields['EP'] = String(char.coins.ep || '')
-  fields['GP'] = String(char.coins.gp || '')
-  fields['PP'] = String(char.coins.pp || '')
+  fields['CP'] = String(char.coins?.cp || '')
+  fields['SP'] = String(char.coins?.sp || '')
+  fields['EP'] = String(char.coins?.ep || '')
+  fields['GP'] = String(char.coins?.gp || '')
+  fields['PP'] = String(char.coins?.pp || '')
 
   // Page 2
   fields['Age'] = char.age
@@ -362,26 +379,53 @@ export function getDnd5eFieldMapping(char: CharacterData, uiLocale = 'en'): Reco
   fields['Skin'] = char.skin
   fields['Backstory'] = char.backstory
   // Character Appearance: compose a physical description from detail fields
+  const appearanceLabels = loc === 'pt'
+    ? { age: 'Idade', height: 'Altura', weight: 'Peso', eyes: 'Olhos', hair: 'Cabelo', skin: 'Pele' }
+    : loc === 'it'
+      ? { age: 'Età', height: 'Altezza', weight: 'Peso', eyes: 'Occhi', hair: 'Capelli', skin: 'Carnagione' }
+      : { age: 'Age', height: 'Height', weight: 'Weight', eyes: 'Eyes', hair: 'Hair', skin: 'Skin' }
   const appearanceParts = [
-    char.age ? `Age: ${char.age}` : '',
-    char.height ? `Height: ${char.height}` : '',
-    char.weight ? `Weight: ${char.weight}` : '',
-    char.eyes ? `Eyes: ${char.eyes}` : '',
-    char.hair ? `Hair: ${char.hair}` : '',
-    char.skin ? `Skin: ${char.skin}` : '',
+    char.age ? `${appearanceLabels.age}: ${char.age}` : '',
+    char.height ? `${appearanceLabels.height}: ${char.height}` : '',
+    char.weight ? `${appearanceLabels.weight}: ${char.weight}` : '',
+    char.eyes ? `${appearanceLabels.eyes}: ${char.eyes}` : '',
+    char.hair ? `${appearanceLabels.hair}: ${char.hair}` : '',
+    char.skin ? `${appearanceLabels.skin}: ${char.skin}` : '',
   ].filter(Boolean)
   fields['Feats+Traits'] = appearanceParts.join('\n')
   const alliesContent = [char.allies, char.sessionNotes].filter(Boolean).join('\n\n')
   fields['Allies'] = alliesContent
   fields['Treasure'] = char.treasure
 
-  // Page 3 - Spellcasting
-  if (char.spellcastingAbility) {
-    fields['Spellcasting Class 2'] = pdfClassName(char.spellcastingClass, char.variant, loc)
-    fields['SpellcastingAbility 2'] = char.spellcastingAbility.toUpperCase()
-    const sMod = abilityMod(char, char.spellcastingAbility as keyof AbilityScores)
-    fields['SpellSaveDC  2'] = String(spellSaveDC(prof, sMod))
-    fields['SpellAtkBonus 2'] = formatModifier(spellAttackBonus(prof, sMod))
+  // Page 3 - Spellcasting. Não basta olhar spellcastingAbility: quem só
+  // tem magia concedida pela espécie/linhagem (Elfo da Floresta com
+  // Druidismo, por exemplo) ou magia conhecida sem classe conjuradora
+  // ficava com a página inteira em branco e a magia fora da ficha.
+  const grantedUnlocked = unlockedGrantedSpells({
+    level: char.level, race: char.race, subrace: char.subrace, className: char.className,
+    subclass: char.subclass, background: char.background, feat: char.feat,
+    classes: char.classes, spellChoices: char.spellChoices,
+  })
+  const hasSpells = Boolean(char.spellcastingAbility)
+    || grantedUnlocked.length > 0
+    || (char.cantrips ?? []).length > 0
+    || (char.spellsKnown ?? []).length > 0
+    || (char.spellsPrepared ?? []).length > 0
+  if (hasSpells) {
+    // O cabeçalho de conjurador é só de quem conjura pela classe: um
+    // guerreiro com Druidismo da linhagem lista a magia, mas não vira
+    // "classe conjuradora: Guerreiro" na ficha.
+    const castingClass = char.spellcastingClass
+    if (castingClass) {
+      fields['Spellcasting Class 2'] = pdfClassName(castingClass, char.variant, loc)
+    }
+    const castingAbility = char.spellcastingAbility || ''
+    if (castingAbility) {
+      fields['SpellcastingAbility 2'] = castingAbility.toUpperCase()
+      const sMod = abilityMod(char, castingAbility as keyof AbilityScores)
+      fields['SpellSaveDC  2'] = String(spellSaveDC(prof, sMod))
+      fields['SpellAtkBonus 2'] = formatModifier(spellAttackBonus(prof, sMod))
+    }
 
     // Incantesimi noti, un riquadro per riga e un blocco per livello: prima la
     // pagina restava del tutto vuota, con i soli dati dell'intestazione.
@@ -392,7 +436,7 @@ export function getDnd5eFieldMapping(char: CharacterData, uiLocale = 'en'): Reco
     for (let lv = 0; lv <= 9; lv++) {
       const boxes = DND5E_SPELL_FIELDS[lv]!
       const ids = lv === 0
-        ? [...char.cantrips, ...(byLevel.get(0) ?? []).filter(id => !char.cantrips.includes(id))]
+        ? [...(char.cantrips ?? []), ...(byLevel.get(0) ?? []).filter(id => !(char.cantrips ?? []).includes(id))]
         : byLevel.get(lv) ?? []
       const names = ids.map(sp => pdfSpellName(sp, char, loc))
       for (let i = 0; i < Math.min(names.length, boxes.length); i++) {
@@ -516,10 +560,10 @@ export function getBrancaloniaFieldMapping(char: CharacterData): Record<string, 
   // (Ambientazione, "Il denaro") le scioglie così: spicci di rame, denaro
   // d'argento, soldo di ferro -- "l'electrum non esiste, e al suo posto
   // abbiamo il soldo di ferro" -- e oro. Argento e ferro erano scambiati.
-  fields['MR'] = String(char.coins.cp || '')
-  fields['MA'] = String(char.coins.sp || '')
-  fields['MF '] = String(char.coins.ep || '')
-  fields['MO'] = String(char.coins.gp || '')
+  fields['MR'] = String(char.coins?.cp || '')
+  fields['MA'] = String(char.coins?.sp || '')
+  fields['MF '] = String(char.coins?.ep || '')
+  fields['MO'] = String(char.coins?.gp || '')
 
   // Spellcasting
   if (char.spellcastingAbility) {
@@ -621,11 +665,11 @@ export function getApocalisseFieldMapping(char: CharacterData): Record<string, s
   f['equipaggiamento'] = [...armatura, ...char.equipment.map(e => pdfEquipmentName(e, 'it'))].join(', ')
 
   // ── Monete: cinque caselle, rame argento electro oro platino ──
-  f['moneta-mr'] = String(char.coins.cp || '')
-  f['moneta-ma'] = String(char.coins.sp || '')
-  f['moneta-me'] = String(char.coins.ep || '')
-  f['moneta-mo'] = String(char.coins.gp || '')
-  f['moneta-mp'] = String(char.coins.pp || '')
+  f['moneta-mr'] = String(char.coins?.cp || '')
+  f['moneta-ma'] = String(char.coins?.sp || '')
+  f['moneta-me'] = String(char.coins?.ep || '')
+  f['moneta-mo'] = String(char.coins?.gp || '')
+  f['moneta-mp'] = String(char.coins?.pp || '')
 
   // ── Pagina 2 ──
   f['privilegi'] = char.featuresTraits.map(x => it(x, 'feature')).join('\n')

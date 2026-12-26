@@ -245,7 +245,8 @@
   "review": {
     "title": "Riepilogo del Personaggio",
     "export": "Esporta",
-    "exportPdf": "Esporta Scheda PDF",
+    "exportPdf": "Scarica PDF",
+    "print": "Stampa",
     "exportCustomPdf": "Esporta PDF Personalizzato",
     "exportJson": "Esporta JSON",
     "importJson": "Importa JSON",
@@ -292,7 +293,12 @@
     "ace": "Asso nella Manica",
     "proficient": "Competente",
     "notProficient": "Non competente",
-    "expertise": "Competenza raddoppiata"
+    "expertise": "Competenza raddoppiata",
+    "incompleteTitle": "Personaggio incompleto",
+    "incompleteText": "Manca ancora: {fields}. Torna indietro e completalo perché la scheda esca intera — il riepilogo qui sotto mostra ciò che è già compilato.",
+    "languages": "Lingue",
+    "otherProficiencies": "Altre Competenze",
+    "none": "Nessuna"
   },
   "share": {
     "error": "Link di Condivisione Non Valido",
@@ -333,7 +339,13 @@
     "changeLanguage": "Cambia lingua",
     "availableLanguages": "Lingue disponibili",
     "srdNoItalian": "Descrizione non presente nell'SRD italiano.",
-    "srdEnglishOnly": "Testo originale dell'SRD, in inglese: l'edizione italiana non lo riporta."
+    "srdEnglishOnly": "Testo originale dell'SRD, in inglese: l'edizione italiana non lo riporta.",
+    "stepLoading": "Caricamento di questo passo...",
+    "stepLoadErrorTitle": "Questo passo non si è caricato",
+    "stepLoadErrorText": "Può essere una cache vecchia dell'app sul telefono o un problema di rete. Il personaggio resta salvato su questo dispositivo. Riprova o ricarica la pagina.",
+    "retry": "Riprova",
+    "reloadPage": "Ricarica la pagina",
+    "dataLoadError": "I dati di gioco non si sono caricati. Controlla la connessione e tocca Avanti per riprovare."
   },
   "validation": {
     "selectRace": "Seleziona una razza prima di continuare",

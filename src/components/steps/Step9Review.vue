@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useCharacterStore } from '@/stores/character'
+import { useCharacterStore, migrateCharacter } from '@/stores/character'
+import { useAppStore } from '@/stores/app'
 import { usePdfExport } from '@/composables/usePdfExport'
 import { copyShareUrl } from '@/utils/shareCharacter'
 import QrScheda from '@/components/shared/QrScheda.vue'
@@ -11,9 +12,28 @@ import CharacterSheet from '@/components/shared/CharacterSheet.vue'
 
 const { t } = useI18n()
 const characterStore = useCharacterStore()
-const { exportPdf, exporting } = usePdfExport()
+const { exportPdf, printPdf, exporting } = usePdfExport()
+const appStore = useAppStore()
 
 const char = computed(() => characterStore.character)
+
+// Personagem antigo/incompleto não pode derrubar a revisão: completa os
+// campos que faltam com os padrões e avisa o que ainda falta escolher,
+// em vez de abrir uma tela vazia só com o botão Voltar.
+migrateCharacter(characterStore.character)
+const missingFields = computed(() => {
+  const c = char.value
+  const missing: string[] = []
+  if (!c.name?.trim()) missing.push(t('review.charName'))
+  if (!c.race) missing.push(t('review.charRace'))
+  if (!c.className) missing.push(t('review.classLevel'))
+  if (!c.background) missing.push(t('review.charBackground'))
+  return missing
+})
+
+function goBack() {
+  appStore.prevStep()
+}
 
 const saveMessage = ref<{ type: 'success' | 'info'; text: string } | null>(null)
 
@@ -130,6 +150,37 @@ function handleImport(event: Event) {
   <section aria-labelledby="review-heading">
     <h2 id="review-heading" class="text-2xl font-bold text-amber-500 mb-6 font-gothic">{{ t('review.title') }}</h2>
 
+    <div
+      v-if="missingFields.length"
+      class="mb-4 p-4 bg-amber-900/30 border border-amber-700 text-amber-200 rounded-lg"
+      role="alert"
+      data-testid="review-incomplete"
+    >
+      <p class="font-semibold">{{ t('review.incompleteTitle') }}</p>
+      <p class="text-sm mt-1">{{ t('review.incompleteText', { fields: missingFields.join(', ') }) }}</p>
+    </div>
+
+    <!-- Ações principais também no topo: no celular, baixar/imprimir/salvar
+         não pode exigir rolar a ficha inteira até o fim. -->
+    <div class="flex flex-wrap gap-3 mb-6 no-print" role="group" :aria-label="t('review.export')" data-testid="review-actions-top">
+      <button @click="exportPdf" :disabled="exporting"
+        class="bsc-btn bsc-btn--attenzione bsc-btn--testo-fedele disabled:opacity-50 cursor-pointer">
+        <span aria-hidden="true">📄</span> {{ exporting ? t('common.loading') : t('review.exportPdf') }}
+      </button>
+      <button @click="printPdf" :disabled="exporting"
+        class="bsc-btn bg-stone-700 hover:bg-stone-600 border-stone-700 hover:border-stone-600 text-stone-200 disabled:opacity-50 cursor-pointer">
+        <span aria-hidden="true">🖨️</span> {{ t('review.print') }}
+      </button>
+      <button @click="saveChar"
+        class="bsc-btn bsc-btn--successo bsc-btn--testo-fedele cursor-pointer">
+        <span aria-hidden="true">💾</span> {{ t('review.save') }}
+      </button>
+      <button @click="goBack"
+        class="bsc-btn bg-transparent border-stone-600 text-stone-200 hover:bg-stone-700 cursor-pointer">
+        {{ t('common.back') }}
+      </button>
+    </div>
+
     <!-- La scheda: lo stesso componente della pagina dei personaggi pronti.
          Le sezioni d'ambientazione — rissa, Batoste, Marchio, Virtù, Peccato —
          e le note di sessione entrano dallo slot, perché appartengono a chi
@@ -193,6 +244,10 @@ function handleImport(event: Event) {
       <button @click="exportPdf" :disabled="exporting"
         class="bsc-btn bsc-btn--attenzione bsc-btn--testo-fedele disabled:opacity-50 cursor-pointer">
         <span aria-hidden="true">📄</span> {{ exporting ? t('common.loading') : t('review.exportPdf') }}
+      </button>
+      <button @click="printPdf" :disabled="exporting"
+        class="bsc-btn bg-stone-700 hover:bg-stone-600 border-stone-700 hover:border-stone-600 text-stone-200 disabled:opacity-50 cursor-pointer">
+        <span aria-hidden="true">🖨️</span> {{ t('review.print') }}
       </button>
       <button @click="downloadJson"
         class="px-6 py-2 bg-stone-700 hover:bg-stone-600 text-stone-200 rounded-lg transition-colors cursor-pointer">

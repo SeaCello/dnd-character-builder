@@ -90,6 +90,12 @@ function ensureAll(): Promise<void> {
     _halfSlots = rules24.getHalfCasterSlotsForLevel2024
     _multiSlots = rules24.getMulticlassSpellSlots2024
     _prepared = prep.getPreparedSpells2024
+  }).catch((error) => {
+    // Uma falha (chunk velho no cache, rede) não pode envenenar a sessão:
+    // sem limpar, toda tentativa seguinte devolvia a mesma promessa
+    // rejeitada e o criador nunca mais carregava dado nenhum.
+    _pAll = null
+    throw error
   })
   return _pAll
 }

@@ -17,7 +17,7 @@ export const CARATTERISTICHE: readonly Caratteristica[] = ['str', 'dex', 'con', 
 
 /** Punteggio pieno: base più i bonus, comunque siano arrivati. */
 export function punteggioTotale(char: CharacterData, a: Caratteristica): number {
-  return char.abilityScores[a] + (char.racialBonuses[a] || 0)
+  return (char.abilityScores?.[a] ?? 10) + (char.racialBonuses?.[a] || 0)
 }
 
 /** Modificatore del punteggio pieno. */
@@ -36,7 +36,7 @@ export function modificatori(char: CharacterData): Record<Caratteristica, number
  * Bonus di un tiro salvezza: modificatore più competenza se la classe la dà.
  */
 export function tiroSalvezza(char: CharacterData, a: Caratteristica): number {
-  const comp = char.savingThrowProficiencies.includes(a) ? proficiencyBonus(char.level) : 0
+  const comp = (char.savingThrowProficiencies ?? []).includes(a) ? proficiencyBonus(char.level || 1) : 0
   return modificatore(char, a) + comp
 }
 
@@ -53,10 +53,10 @@ export function bonusAbilita(
   skillId: string,
   caratteristica: Caratteristica,
 ): number {
-  const pb = proficiencyBonus(char.level)
-  const competente = char.skillProficiencies.includes(skillId)
+  const pb = proficiencyBonus(char.level || 1)
+  const competente = (char.skillProficiencies ?? []).includes(skillId)
   const comp = competente ? pb : mezzaCompetenza(char)
-  const raddoppio = char.skillExpertise.includes(skillId) ? pb : 0
+  const raddoppio = (char.skillExpertise ?? []).includes(skillId) ? pb : 0
   return modificatore(char, caratteristica) + comp + raddoppio
 }
 

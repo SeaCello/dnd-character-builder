@@ -245,7 +245,8 @@
   "review": {
     "title": "Resumo do Personagem",
     "export": "Exportar",
-    "exportPdf": "Exportar Ficha em PDF",
+    "exportPdf": "Baixar PDF",
+    "print": "Imprimir",
     "exportCustomPdf": "Exportar PDF Personalizado",
     "exportJson": "Exportar JSON",
     "importJson": "Importar JSON",
@@ -292,7 +293,12 @@
     "ace": "Carta na Manga",
     "proficient": "Proficiente",
     "notProficient": "Não proficiente",
-    "expertise": "Especialização"
+    "expertise": "Especialização",
+    "incompleteTitle": "Personagem incompleto",
+    "incompleteText": "Ainda falta: {fields}. Volte e complete para a ficha sair inteira — o resumo abaixo mostra o que já foi preenchido.",
+    "languages": "Idiomas",
+    "otherProficiencies": "Outras Proficiências",
+    "none": "Nenhum"
   },
   "share": {
     "error": "Link de Compartilhamento Inválido",
@@ -333,7 +339,13 @@
     "changeLanguage": "Mudar idioma",
     "availableLanguages": "Idiomas disponíveis",
     "srdNoItalian": "O SRD não traz descrição para esta entrada.",
-    "srdEnglishOnly": "Texto original do SRD, em inglês."
+    "srdEnglishOnly": "Texto original do SRD, em inglês.",
+    "stepLoading": "Carregando esta etapa...",
+    "stepLoadErrorTitle": "Esta etapa não carregou",
+    "stepLoadErrorText": "Pode ser cache antigo do aplicativo no celular ou uma falha de rede. Seu personagem continua salvo neste aparelho. Tente de novo ou recarregue a página.",
+    "retry": "Tentar de novo",
+    "reloadPage": "Recarregar a página",
+    "dataLoadError": "Os dados do jogo não carregaram. Verifique a conexão e toque em Avançar para tentar de novo."
   },
   "validation": {
     "selectRace": "Selecione uma espécie antes de continuar",
