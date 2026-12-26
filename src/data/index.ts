@@ -11,6 +11,7 @@ import type { Spell } from './dnd5e/spells'
 import type { EquipmentSet } from './dnd5e/equipment'
 import type { Condition } from './dnd5e/conditions'
 import { dnd2024TraitDescriptionsPt } from './dnd2024/traits-pt'
+import { dnd2024TraitDescriptionsEn } from './dnd2024/traits-en'
 
 declare const __BUILD_HASH__: string
 const BUILD_HASH = typeof __BUILD_HASH__ !== 'undefined' ? __BUILD_HASH__ : 'dev'
@@ -130,7 +131,7 @@ export function getFeatureName(
 ): string { return fallback }
 export function getTraitDescription(_variant: GameVariant, traitId: string, locale: string): string {
   if (locale === 'pt') return dnd2024TraitDescriptionsPt[traitId] ?? ''
-  return ''
+  return dnd2024TraitDescriptionsEn[traitId] ?? ''
 }
 
 // Stubs das variantes removidas: código legado compila, dados não existem.

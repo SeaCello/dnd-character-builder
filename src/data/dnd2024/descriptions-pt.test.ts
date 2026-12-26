@@ -10,6 +10,7 @@ import { dnd2024SpellDescriptionsPt } from './spells-pt'
 import { dnd2024FeatureDescriptionsPt } from './features-pt'
 import { dnd2024FeatDescriptionsPt, dnd2024FeatPrerequisitesPt } from './feats-pt'
 import { dnd2024TraitDescriptionsPt } from './traits-pt'
+import { dnd2024TraitDescriptionsEn } from './traits-en'
 import { masteryProperties } from './mastery'
 
 const linhagensDe = (especie: string) =>
@@ -118,6 +119,16 @@ describe('descrições PT-BR do D&D 2024', () => {
     for (const [id, texto] of Object.entries(dnd2024TraitDescriptionsPt)) {
       expect(texto.trim().length, id).toBeGreaterThan(20)
     }
+    // Paridade EN: todo traço tem descrição em inglês, sem placeholder.
+    expect(Object.keys(dnd2024TraitDescriptionsEn).sort()).toEqual([...tracos].sort())
+    for (const [id, texto] of Object.entries(dnd2024TraitDescriptionsEn)) {
+      expect(texto.trim().length, id).toBeGreaterThan(20)
+      expect(texto, id).not.toContain('no description')
+    }
+    expect(dnd2024TraitDescriptionsEn['elf-wood-elf']).toContain('Your Speed is 35 feet')
+    expect(dnd2024TraitDescriptionsEn['elf-wood-elf']).toContain('Druidcraft')
+    expect(dnd2024TraitDescriptionsEn['elf-wood-elf']).toContain('Longstrider')
+    expect(dnd2024TraitDescriptionsEn['elf-wood-elf']).toContain('Pass without Trace')
     for (const prop of masteryProperties) {
       expect(prop.namePt, prop.id).toBeTruthy()
       expect(prop.descriptionPt?.trim().length, prop.id).toBeGreaterThan(20)
