@@ -6,6 +6,7 @@ import router from './router'
 import i18n, { initI18n } from './i18n'
 import { sweepStaleCache } from './data'
 import { sorvegliaAggiornamenti } from './utils/aggiornamento'
+import { recuperarDeChunkQuebrado } from './utils/recuperacao'
 import './style.css'
 
 // GitHub Pages SPA redirect: restore path from 404.html redirect query param
@@ -20,6 +21,13 @@ if (redirectRoute) {
   const cleanUrl = window.location.pathname
   window.history.replaceState(null, '', cleanUrl + '#restored')
 }
+
+// Chunk lazy que falha porque uma versão nova foi publicada: recupera
+// sozinho com um reload fora do cache, uma vez por janela, sem loop.
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault()
+  void recuperarDeChunkQuebrado()
+})
 
 async function bootstrap() {
   // WSG 3.8: Clean up stale game data cache from previous builds

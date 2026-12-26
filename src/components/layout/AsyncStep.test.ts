@@ -3,6 +3,14 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { defineComponent, h } from 'vue'
 import AsyncStep from './AsyncStep.vue'
+
+const recarregarSemCache = vi.fn(async () => {})
+const recuperarDeChunkQuebrado = vi.fn(async () => true)
+vi.mock('@/utils/recuperacao', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/utils/recuperacao')>()),
+  recarregarSemCache: () => recarregarSemCache(),
+  recuperarDeChunkQuebrado: () => recuperarDeChunkQuebrado(),
+}))
 import mensagensPt from '@/i18n/locales/pt.json'
 
 const i18n = createI18n({
@@ -18,12 +26,11 @@ describe('AsyncStep (carregamento de etapa com rede de segurança)', () => {
    * Voltar. Um chunk que falha ao baixar (cache antigo no celular) tem de
    * virar aviso com saída — tentar de novo ou recarregar —, não área vazia.
    */
-  it('chunk que falha mostra erro com tentar de novo, e o retry carrega', async () => {
-    let tentativas = 0
+  it('chunk que falha dispara recuperação automática e o retry sai do cache', async () => {
+    recarregarSemCache.mockClear()
+    recuperarDeChunkQuebrado.mockClear()
     const loader = vi.fn(async () => {
-      tentativas += 1
-      if (tentativas === 1) throw new Error('Failed to fetch dynamically imported module')
-      return { default: EtapaOk }
+      throw new Error('Failed to fetch dynamically imported module')
     })
     const wrapper = mount(AsyncStep, { props: { loader }, global: { plugins: [i18n] } })
     await flushPromises()
@@ -32,10 +39,28 @@ describe('AsyncStep (carregamento de etapa com rede de segurança)', () => {
     expect(erro.text()).toContain('Esta etapa não carregou')
     expect(wrapper.get('[data-testid="step-reload"]').text()).toContain('Recarregar a página')
 
+    // Recuperação automática ao falhar o chunk (uma vez por janela).
+    expect(recuperarDeChunkQuebrado).toHaveBeenCalledOnce()
+    // Tentar de novo não repete o import() condenado: sai do cache.
+    await wrapper.get('[data-testid="step-retry"]').trigger('click')
+    expect(recarregarSemCache).toHaveBeenCalledOnce()
+    await wrapper.get('[data-testid="step-reload"]').trigger('click')
+    expect(recarregarSemCache).toHaveBeenCalledTimes(2)
+  })
+
+  it('falha que não é de chunk: retry remonta e carrega', async () => {
+    let tentativas = 0
+    const loader = vi.fn(async () => {
+      tentativas += 1
+      if (tentativas === 1) throw new Error('erro qualquer de setup')
+      return { default: EtapaOk }
+    })
+    const wrapper = mount(AsyncStep, { props: { loader }, global: { plugins: [i18n] } })
+    await flushPromises()
+    expect(wrapper.find('[data-testid="step-load-error"]').exists()).toBe(true)
     await wrapper.get('[data-testid="step-retry"]').trigger('click')
     await flushPromises()
     expect(wrapper.text()).toContain('conteúdo da etapa')
-    expect(wrapper.find('[data-testid="step-load-error"]').exists()).toBe(false)
   })
 
   it('mostra carregando enquanto a etapa não chega', async () => {
